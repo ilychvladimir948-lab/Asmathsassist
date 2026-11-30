@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>9709 Revision Desk</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=STIX+Two+Text:wght@400;600&display=swap">
+<style>
+/* Layout: course switcher on top, topic list left, learn/practice/ask panel right. Course colours follow the four 9709 blocks. */
+:root{
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#13283b; --muted:#566879; --line:#d8e0e9;
+  --ok:#1b7a43; --ok-soft:#e1f3e8; --bad:#b3261e; --bad-soft:#fbe9e7;
+  --ac:#1c63b7; --ac-soft:#e3eefb; --ac-ink:#ffffff;
+  --f-head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:Inter,"Segoe UI",system-ui,sans-serif;
+  --f-math:"STIX Two Text","Cambria Math",Georgia,serif;
+}
+[data-course="p23"]{--ac:#4a4fb0;--ac-soft:#e9eafa}
+[data-course="mech"]{--ac:#b8500a;--ac-soft:#fcebdc}
+[data-course="stats"]{--ac:#23703f;--ac-soft:#e1f2e7}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0d1620;--surface:#15212e;--ink:#e5edf5;--muted:#9bacbd;--line:#273749;--ok:#6fcf97;--ok-soft:#12301f;--bad:#f2928a;--bad-soft:#3a1b18;--ac:#6aa8f0;--ac-soft:#14263b;--ac-ink:#0d1620;color-scheme:dark}
+  :root:not([data-theme="light"]) [data-course="p23"]{--ac:#a0a3f2;--ac-soft:#1e203f}
+  :root:not([data-theme="light"]) [data-course="mech"]{--ac:#f2955f;--ac-soft:#3a2314}
+  :root:not([data-theme="light"]) [data-course="stats"]{--ac:#6fcf97;--ac-soft:#13301f}
+}
+:root[data-theme="dark"]{--bg:#0d1620;--surface:#15212e;--ink:#e5edf5;--muted:#9bacbd;--line:#273749;--ok:#6fcf97;--ok-soft:#12301f;--bad:#f2928a;--bad-soft:#3a1b18;--ac:#6aa8f0;--ac-soft:#14263b;--ac-ink:#0d1620;color-scheme:dark}
+:root[data-theme="dark"] [data-course="p23"]{--ac:#a0a3f2;--ac-soft:#1e203f}
+:root[data-theme="dark"] [data-course="mech"]{--ac:#f2955f;--ac-soft:#3a2314}
+:root[data-theme="dark"] [data-course="stats"]{--ac:#6fcf97;--ac-soft:#13301f}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1,h2,h3{font-family:var(--f-head);line-height:1.2;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto}
+.m{font-family:var(--f-math);font-size:1.08em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em}
+sup,sub{line-height:0}
+
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.mark{font-family:var(--f-head);font-weight:700;font-size:1.35rem;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;letter-spacing:.02em}
+.brand h1{font-size:1.5rem}
+.brand p{margin:0;color:var(--muted);font-size:.9rem}
+.courses{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.course{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;border-top:5px solid var(--cc);min-width:0}
+.course b{display:block;font-family:var(--f-head);font-size:1.02rem}
+.course span{font-size:.82rem;color:var(--muted)}
+.course[aria-pressed="true"]{background:var(--cs);border-color:var(--cc)}
+.course[data-c="p1"]{--cc:#1c63b7;--cs:#e3eefb}
+.course[data-c="p23"]{--cc:#4a4fb0;--cs:#e9eafa}
+.course[data-c="mech"]{--cc:#b8500a;--cs:#fcebdc}
+.course[data-c="stats"]{--cc:#23703f;--cs:#e1f2e7}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .course[data-c="p1"]{--cc:#6aa8f0;--cs:#14263b}
+  :root:not([data-theme="light"]) .course[data-c="p23"]{--cc:#a0a3f2;--cs:#1e203f}
+  :root:not([data-theme="light"]) .course[data-c="mech"]{--cc:#f2955f;--cs:#3a2314}
+  :root:not([data-theme="light"]) .course[data-c="stats"]{--cc:#6fcf97;--cs:#13301f}
+}
+:root[data-theme="dark"] .course[data-c="p1"]{--cc:#6aa8f0;--cs:#14263b}
+:root[data-theme="dark"] .course[data-c="p23"]{--cc:#a0a3f2;--cs:#1e203f}
+:root[data-theme="dark"] .course[data-c="mech"]{--cc:#f2955f;--cs:#3a2314}
+:root[data-theme="dark"] .course[data-c="stats"]{--cc:#6fcf97;--cs:#13301f}
+
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+.topics{display:flex;flex-direction:column;gap:6px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}
+.topics h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 4px}
+.topic{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-width:0}
+.topic .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.7rem;line-height:1}
+.topic.done .dot{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.topic[aria-current="true"]{background:var(--ac-soft);border-color:var(--ac);font-weight:600}
+.drillbtn{margin-top:8px;background:var(--ac);color:var(--ac-ink);border:0;border-radius:8px;padding:11px 12px;font-weight:600}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .topics{position:static;flex-direction:row;flex-wrap:wrap;max-height:240px}
+  .topics h2{flex-basis:100%}
+  .topic{flex:0 1 auto}
+  .drillbtn{flex-basis:100%}
+  .courses{grid-template-columns:repeat(2,1fr)}
+}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;min-width:0}
+.panel>h2{font-size:1.6rem;margin-bottom:4px}
+.lead{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.tab{background:none;border:0;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--ac);border-bottom-color:var(--ac)}
+.block{margin:0 0 18px}
+.block h3{font-size:1.02rem;margin-bottom:8px}
+.block p{margin:0 0 8px;max-width:70ch}
+.formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.formula{background:var(--ac-soft);border-radius:8px;padding:9px 12px;font-family:var(--f-math);font-size:1.08rem;overflow-x:auto}
+.formula small{display:block;font-family:var(--f-body);font-size:.76rem;color:var(--muted)}
+.warn{background:var(--bad-soft);border-radius:8px;padding:10px 14px 10px 30px;margin:0}
+.warn li{margin:3px 0}
+.ex{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ex ol{margin:8px 0 0;padding-left:22px}
+.ex li{margin:6px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--ac);background:var(--ac);color:var(--ac-ink);border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.alt{background:transparent;color:var(--ac)}
+.btn:disabled{opacity:.5;cursor:default}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.qcard .qtext{font-size:1.1rem;margin:0 0 12px}
+.qrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.qrow input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 12px;width:180px;max-width:100%;font-family:var(--f-math);font-size:1.1rem}
+.fb{margin-top:12px;border-radius:8px;padding:10px 14px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.no{background:var(--bad-soft);color:var(--bad)}
+.fb b{display:block}
+.steps{margin:10px 0 0;padding-left:22px;color:var(--ink)}
+.steps li{margin:5px 0}
+.score{font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:999px;padding:6px 14px;font-size:.9rem}
+.thread{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{padding:10px 14px;border-radius:10px;max-width:78ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--ac-soft);align-self:flex-end}
+.msg.a{background:var(--bg);border:1px solid var(--line)}
+.ask textarea{width:100%;min-height:84px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;resize:vertical}
+.note{font-size:.85rem;color:var(--muted)}
+footer{margin-top:26px;font-size:.82rem;color:var(--muted)}
+.ext{margin-top:16px}
+.ext a{color:var(--ac);font-weight:600}
+@media (prefers-reduced-motion: no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+
+<div id="app" data-course="p1">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">9709</span>
+      <div><h1>9709 Revision Desk</h1><p>AS &amp; A Level Mathematics: 75 topics to learn, practise and ask about.</p></div>
+    </div>
+    <nav id="courses" class="courses" aria-label="Choose a course"></nav>
+    <div class="layout">
+      <aside id="topics" class="topics" aria-label="Topics"></aside>
+      <section id="panel" class="panel" aria-live="polite"></section>
+    </div>
+    <footer>Topics follow the headings on Past Paper Penguin's 9709 topical pages. Practice questions are generated here, so they are not Cambridge exam questions: use the Past Paper Penguin links for real past-paper questions. Use g = 10 m s<sup>-2</sup> in Mechanics. Progress is saved in this browser only.</footer>
+  </div>
+</div>
+<script>
+const F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const PPP='https://pastpaperpenguin.com/';
+const COURSES=[
+ {id:'p1',name:'Pure Mathematics 1',sub:'Paper 1 · AS',url:PPP+'9709-pure-1-topical-exam-questions-and-worked-solutions/',pp:PPP+'9709-pure-1-past-papers-and-worked-solutions/'},
+ {id:'p23',name:'Pure Mathematics 2 & 3',sub:'Papers 2 and 3 · A Level',url:PPP+'pure-3-topical-exam-questions-and-worked-solutions/',pp:PPP+'9709-pure-3-past-papers-and-worked-solutions/'},
+ {id:'mech',name:'Mechanics',sub:'Paper 4',url:PPP+'9709-mechanics-1-topical-exam-questions-and-worked-solutions/',pp:''},
+ {id:'stats',name:'Probability & Statistics 1',sub:'Paper 5',url:PPP+'statistics-1-topical-exam-questions-and-worked-solutions/',pp:PPP+'9709-statistics-1-past-papers-and-worked-solutions/'}
+];
+const TOPICS={};
+const T=(id,t,gen,sum,f,bad,q,s)=>({id,t,gen,sum:'<p>'+sum+'</p>',f:f.map(x=>typeof x==='string'?[x,'']:x),bad,ex:{q,s}});
+
+TOPICS.p1=[
+T('quad','Quadratics and the Discriminant',['quadK','quadSq'],
+ 'A quadratic <span class="m">ax² + bx + c</span> is U-shaped (n-shaped if a is negative). Factorise, use the formula or complete the square. The discriminant tells you how many real roots there are without solving.',
+ [['b² − 4ac','discriminant'],['x = '+F('−b ± √(b² − 4ac)','2a'),'formula'],['a(x + p)² + q','vertex at (−p, q)']],
+ ['b² − 4ac &gt; 0 two roots, = 0 equal roots, &lt; 0 no real roots.','Halve the coefficient of x first when completing the square, then subtract the square of that half.','Dividing an inequality by a negative number reverses the sign.'],
+ 'Find the values of k for which x² + kx + 9 = 0 has no real roots.',
+ ['No real roots means b² − 4ac &lt; 0.','k² − 4(1)(9) &lt; 0, so k² &lt; 36.','Therefore −6 &lt; k &lt; 6.']),
+T('func','Functions, Domain and Range',['funcComp','funcInv'],
+ 'A function sends each input to exactly one output. The domain is the set of allowed inputs and the range is the set of outputs. fg(x) means do g first. The inverse f<sup>-1</sup> undoes f: swap x and y, then rearrange.',
+ [['fg(x) = f(g(x))','g acts first'],['f(f<sup>-1</sup>(x)) = x',''],['domain of f<sup>-1</sup> = range of f',''],['graph of f<sup>-1</sup>','reflection of f in y = x']],
+ ['fg(x) is not gf(x). Work from the inside out.','An inverse exists only if f is one-one. Restrict the domain when the question says so.','State the domain of the inverse, which is the range of the original.'],
+ 'f(x) = 2x + 3 and g(x) = x². Find fg(x) and gf(x).',
+ ['fg(x) = f(x²) = 2x² + 3.','gf(x) = g(2x + 3) = (2x + 3)².','They are different, so order matters.']),
+T('trg','Transformations of Graphs',['trGraph'],
+ 'Changes inside the brackets affect x and work the opposite way to how they look. Changes outside affect y and work as written. Stretches scale from the axes and reflections are in an axis.',
+ [['y = f(x + a)','translate by −a in the x-direction'],['y = f(x) + a','translate by +a in the y-direction'],['y = af(x)','stretch, factor a, parallel to the y-axis'],['y = f(ax)','stretch, factor 1/a, parallel to the x-axis'],['y = −f(x)','reflect in the x-axis'],['y = f(−x)','reflect in the y-axis']],
+ ['f(x + 3) moves the graph left, not right.','f(2x) halves the x-coordinates. It does not double them.','Describe each transformation fully: name it, give the direction and give the size.'],
+ 'The point (4, 6) lies on y = f(x). Find its image on y = f(x − 3).',
+ ['f(x − 3) is a translation of 3 units in the positive x-direction.','Only the x-coordinate changes: 4 + 3 = 7.','The image is (7, 6).']),
+T('trigg','Transformations of Trig Graphs',['trigGraph'],
+ 'For y = a sin(bx) + c, the amplitude is |a|, the period is 360° ÷ b (2π ÷ b in radians) and the whole graph is shifted up by c. Cosine behaves the same way with a different starting point.',
+ [['amplitude = |a|',''],['period = 360° ÷ b',''],['maximum = c + |a|',''],['minimum = c − |a|','']],
+ ['The period is 360° divided by b, not multiplied.','Adding c moves the graph up. It does not change the amplitude.','Check your calculator is in degrees or radians to match the question.'],
+ 'State the amplitude and period of y = 3 sin 2x + 1.',
+ ['Amplitude = 3.','Period = 360° ÷ 2 = 180°.','The graph oscillates between −2 and 4.']),
+T('ftr','Functions and Transformations',['funcTr'],
+ 'Combine the two ideas: a transformation changes the equation of a function. Write the new function, then use it to evaluate, find where it crosses the axes or find a turning point.',
+ [['translation (p, q): y = f(x − p) + q',''],['reflection in x-axis: y = −f(x)',''],['stretch parallel to y-axis: y = kf(x)','']],
+ ['In f(x − p) the translation is +p in the x-direction.','Apply the transformations in the order given in the question.','Translate the turning point by the same vector as the curve.'],
+ 'f(x) = x². The graph is translated 2 units right and 3 units up. Write down the new equation.',
+ ['Replace x by (x − 2) and add 3.','y = (x − 2)² + 3.','The vertex has moved from (0, 0) to (2, 3).']),
+T('circ','Circle Geometry',['circRad'],
+ 'A circle with centre (a, b) and radius r has equation (x − a)² + (y − b)² = r². A tangent is perpendicular to the radius at the point of contact, and the perpendicular bisector of any chord passes through the centre.',
+ [['(x − a)² + (y − b)² = r²',''],['x² + y² − 2ax − 2by + c = 0','centre (a, b), r² = a² + b² − c'],['tangent ⟂ radius','gradients multiply to −1']],
+ ['Complete the square for x and y separately, then move the constants across.','The centre has the opposite signs to the numbers in the brackets.','r² is on the right, so take the square root at the end.'],
+ 'Find the centre and radius of x² + y² − 6x + 2y − 6 = 0.',
+ ['Complete the square: (x − 3)² − 9 + (y + 1)² − 1 − 6 = 0.','(x − 3)² + (y + 1)² = 16.','Centre (3, −1), radius 4.']),
+T('cgd','Coordinate Geometry and the Discriminant',['cgDisc','coordPerp','coordDist'],
+ 'To find where a line meets a curve, substitute and solve. The discriminant of the resulting quadratic tells you what happens: two points, a tangent (one repeated root) or no intersection.',
+ [['y − y₁ = m(x − x₁)','line'],['m₁m₂ = −1','perpendicular'],['d = √((x₂ − x₁)² + (y₂ − y₁)²)','distance'],['('+F('x₁ + x₂','2')+', '+F('y₁ + y₂','2')+')','midpoint']],
+ ['Substitute the line into the curve before using the discriminant.','Tangent means exactly one repeated root, so the discriminant is zero.','The perpendicular gradient is the negative reciprocal.'],
+ 'Find k for which y = 2x + k is tangent to y = x².',
+ ['x² = 2x + k gives x² − 2x − k = 0.','Tangent: b² − 4ac = 0, so 4 + 4k = 0.','k = −1.']),
+T('rad','Radians',['circArc'],
+ 'Radians measure an angle by the arc it cuts on a circle of radius 1. π radians equals 180°. Arc length and sector area are simple formulas, but only in radians. A segment is a sector minus a triangle.',
+ [['s = rθ','arc length'],['A = ½r²θ','sector area'],['θ° × '+F('π','180')+' = radians','convert'],['triangle area = ½r² sin θ','for a segment']],
+ ['Check the calculator mode matches the angle unit.','A sector perimeter includes both radii as well as the arc.','Do not round until the final answer.'],
+ 'A sector has radius 6 cm and angle 0.9 rad. Find its perimeter.',
+ ['Arc = 6 × 0.9 = 5.4 cm.','Perimeter = 5.4 + 6 + 6 = 17.4 cm.']),
+T('trig','Trig Equations and Identities',['trigSolve','trigIdent'],
+ 'Solve trig equations in a given interval by finding the principal value, then using symmetry for every other solution. Use identities to change an equation into one function.',
+ [['tan θ = '+F('sin θ','cos θ'),''],['sin² θ + cos² θ = 1','identity'],['sin(180° − θ) = sin θ','second sine solution'],['cos(360° − θ) = cos θ','second cosine solution'],['tan(180° + θ) = tan θ','period 180°']],
+ ['Find all solutions in the interval, not just the first.','If the equation has 2x inside, list values of 2x over the doubled interval, then halve them.','Never divide both sides by sin x or cos x. Factorise instead.'],
+ 'Solve 2 sin x = 1 for 0° ≤ x ≤ 360°.',
+ ['sin x = 1/2, so the principal value is 30°.','Sine is positive in the second quadrant: 180° − 30° = 150°.','x = 30° or 150°.']),
+T('ap','Arithmetic Series',['serAP'],
+ 'An arithmetic progression adds the same common difference d each time. The nth term and the sum of the first n terms both follow from the first term a and d.',
+ [['u<sub>n</sub> = a + (n − 1)d','nth term'],['S<sub>n</sub> = '+F('n','2')+'(2a + (n − 1)d)','sum'],['S<sub>n</sub> = '+F('n','2')+'(a + l)','l = last term']],
+ ['The nth term has (n − 1) differences, not n.','To find u<sub>n</sub> from sums use S<sub>n</sub> − S<sub>n−1</sub>.','Check whether the question asks for the term or the sum.'],
+ 'An AP has first term 5 and common difference 3. Find the sum of the first 10 terms.',
+ ['S₁₀ = 10/2 × (2×5 + 9×3).','= 5 × 37 = 185.']),
+T('gp','Geometric Series',['serGP','serGPn'],
+ 'A geometric progression multiplies by the common ratio r each time. A sum to infinity exists only when |r| &lt; 1.',
+ [['u<sub>n</sub> = ar<sup>n−1</sup>','nth term'],['S<sub>n</sub> = '+F('a(r<sup>n</sup> − 1)','r − 1'),'sum'],['S<sub>∞</sub> = '+F('a','1 − r'),'only if |r| &lt; 1']],
+ ['Check |r| &lt; 1 before using S∞.','The power is n − 1 in the nth term.','Use the form with (r<sup>n</sup> − 1) when r &gt; 1.'],
+ 'A GP has first term 8 and common ratio 1/2. Find the sum to infinity.',
+ ['|r| = 1/2 &lt; 1, so S∞ exists.','S∞ = 8 ÷ (1 − 1/2) = 16.']),
+T('mix','Mixed Arithmetic and Geometric',['serMix'],
+ 'These problems give an AP and a GP together. Write each in terms of a, d and r, form equations from the information and solve them. Look for the shared term, a ratio or a sum.',
+ [['AP: u<sub>n</sub> = a + (n − 1)d',''],['GP: u<sub>n</sub> = ar<sup>n−1</sup>',''],['three terms in GP: b² = ac','middle² = product of outer terms']],
+ ['Do not mix up d and r.','If two terms are equal, form an equation straight away.','Reject a root that makes the question impossible, such as |r| ≥ 1 for a sum to infinity.'],
+ 'An AP and a GP both have first term 6. Their second terms are equal. The GP has common ratio 2. Find the third term of each.',
+ ['GP second term = 12, so the AP has 6 + d = 12 and d = 6.','AP third term = 6 + 2×6 = 18.','GP third term = 6 × 2² = 24.']),
+T('bin','Binomial Expansion',['binExp'],
+ 'For a positive whole number n, expand (a + b)<sup>n</sup> using the binomial coefficients. In (a + bx)<sup>n</sup>, both a and b are raised to the power.',
+ [['(a + b)<sup>n</sup> = Σ <sup>n</sup>C<sub>r</sub> a<sup>n−r</sup> b<sup>r</sup>',''],['<sup>n</sup>C<sub>r</sub> = '+F('n!','r!(n − r)!'),'']],
+ ['In (2 + 3x)<sup>n</sup> the 3 is raised to the power too.','Signs alternate when the second term is negative.','Use the calculator for <sup>n</sup>C<sub>r</sub>.'],
+ 'Find the coefficient of x² in (1 + 2x)<sup>5</sup>.',
+ ['<sup>5</sup>C<sub>2</sub> = 10.','Term = 10 × 1³ × (2x)² = 40x².','Coefficient = 40.']),
+T('tn','Differentiation: Tangents and Normals',['tanNorm','diffGrad'],
+ 'The tangent at a point has gradient dy/dx there. The normal is perpendicular to the tangent. Find the y-coordinate from the curve, then use y − y₁ = m(x − x₁).',
+ [['d/dx (ax<sup>n</sup>) = nax<sup>n−1</sup>',''],['tangent: y − y₁ = m(x − x₁)','m = dy/dx'],['normal gradient = −1/m','']],
+ ['Rewrite roots and fractions as powers first.','The normal uses the negative reciprocal of the gradient.','Substitute x into the curve, not into dy/dx, to get y.'],
+ 'Find the equation of the tangent to y = x² − 3x at x = 2.',
+ ['y = 4 − 6 = −2, so the point is (2, −2).','dy/dx = 2x − 3 = 1 at x = 2.','y + 2 = 1(x − 2), so y = x − 4.']),
+T('sp','Differentiation: Stationary Points',['statPt'],
+ 'Stationary points are where dy/dx = 0. Use the second derivative to decide the nature: positive means a minimum, negative a maximum.',
+ [['dy/dx = 0','stationary point'],['d²y/dx² &gt; 0','minimum'],['d²y/dx² &lt; 0','maximum']],
+ ['Find y as well as x unless told otherwise.','If d²y/dx² = 0, check the gradient on either side.','State the nature of each point.'],
+ 'Find and classify the stationary points of y = x³ − 3x.',
+ ['dy/dx = 3x² − 3 = 0, so x = ±1.','d²y/dx² = 6x.','x = 1: 6 &gt; 0, a minimum at (1, −2). x = −1: −6 &lt; 0, a maximum at (−1, 2).']),
+T('inc','Differentiation: Increasing and Decreasing Functions',['incDec'],
+ 'A function is increasing where dy/dx &gt; 0 and decreasing where dy/dx &lt; 0. Find the roots of dy/dx = 0, then test the sign between them.',
+ [['increasing: f′(x) &gt; 0',''],['decreasing: f′(x) &lt; 0',''],['turning points: f′(x) = 0','']],
+ ['Solve the inequality for f′(x), not for f(x).','For a positive cubic, f′ is negative between the roots.','Give the interval as an inequality.'],
+ 'Find the values of x for which f(x) = x³ − 3x² is decreasing.',
+ ['f′(x) = 3x² − 6x = 3x(x − 2).','f′(x) &lt; 0 between the roots.','Decreasing for 0 &lt; x &lt; 2.']),
+T('crc','Differentiation: Connected Rates of Change',['rates'],
+ 'When two quantities change with time, use the chain rule: dy/dt = dy/dx × dx/dt. Link the variables with a formula, differentiate it, then substitute.',
+ [['dA/dt = dA/dr × dr/dt',''],['circle: A = πr², dA/dr = 2πr',''],['cube: V = x³, dV/dx = 3x²','']],
+ ['Choose the formula that links the quantities in the question.','Keep units consistent.','Substitute the values only after differentiating.'],
+ 'The radius of a circle increases at 0.2 cm/s. Find the rate of increase of its area when r = 5.',
+ ['dA/dr = 2πr = 10π at r = 5.','dA/dt = 10π × 0.2 = 2π.','About 6.28 cm²/s.']),
+T('area','Integration: Finding Areas',['integDef','areaEnc'],
+ 'Integrate, then substitute the limits and subtract: top minus bottom. Areas below the x-axis come out negative, so split the integral at the roots.',
+ [['∫ ax<sup>n</sup> dx = '+F('ax<sup>n+1</sup>','n + 1')+' + c','n ≠ −1'],['∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)',''],['area between curves = ∫ (top − bottom) dx','']],
+ ['No + c is needed in a definite integral.','Sketch the graph to see where the curve crosses the axis.','Take the positive value for an area.'],
+ 'Find the area under y = x² between x = 1 and x = 3.',
+ ['∫ x² dx = x³/3.','(27/3) − (1/3) = 26/3.','Area = 8.67 square units.']),
+T('eqc','Integration: Finding Equation of Line',['integCurve'],
+ 'Integrate dy/dx to get y, add + c, then use a point on the curve to find c.',
+ [['y = ∫ (dy/dx) dx',''],['use (x, y) on the curve to find c','']],
+ ['Never forget + c.','Substitute the point after integrating.','Write the final equation as y = …'],
+ 'dy/dx = 6x − 2 and the curve passes through (1, 5). Find y.',
+ ['y = 3x² − 2x + c.','5 = 3 − 2 + c, so c = 4.','y = 3x² − 2x + 4.']),
+T('imp','Improper Integrals',['improper'],
+ 'An integral with an infinite limit is found by integrating up to a value that tends to infinity. For ∫ x<sup>−n</sup> with n &gt; 1 the upper term tends to zero.',
+ [['∫<sub>a</sub><sup>∞</sup> x<sup>−n</sup> dx = '+F('a<sup>1−n</sup>','n − 1'),'n &gt; 1'],['as x → ∞, x<sup>−n</sup> → 0','for n &gt; 0']],
+ ['Show that the upper term tends to zero.','Write the integrand as a power of x first.','The integral only converges when the power is below −1.'],
+ 'Evaluate the integral of 4/x² from 1 to ∞.',
+ ['∫ 4x<sup>−2</sup> dx = −4x<sup>−1</sup>.','As x → ∞ the value tends to 0. At 1 the value is −4.','Result = 0 − (−4) = 4.']),
+T('vol','Integration: Volume of Revolution',['volRev'],
+ 'Rotating a curve about the x-axis gives a volume found by integrating π y². Square the whole of y before integrating.',
+ [['V = π ∫ y² dx','about the x-axis'],['V = π ∫ x² dy','about the y-axis']],
+ ['Square all of y, including any constants.','Keep π outside the integral.','Use the limits of x, not of y.'],
+ 'The curve y = √x from x = 0 to x = 4 is rotated about the x-axis. Find the volume.',
+ ['V = π ∫ x dx from 0 to 4.','= π [x²/2] = π × 8.','V = 8π.']),
+T('mixc','Mixed Calculus',['mixedCalc','diffGrad','integDef'],
+ 'Mixed questions combine differentiation and integration on one curve: find a stationary point, a tangent, then an area or a volume. Use dy/dx for gradients and the integral for areas.',
+ [['dy/dx = 0','stationary point'],['y = ∫ (dy/dx) dx','find the curve'],['∫<sub>a</sub><sup>b</sup> y dx','area']],
+ ['Read which part needs differentiating and which needs integrating.','Use earlier results in later parts.','Check the answer fits the sketch.'],
+ 'A curve has dy/dx = 3x² − 12 and passes through (0, 5). Find its equation and the x-coordinates of its stationary points.',
+ ['y = x³ − 12x + c and c = 5, so y = x³ − 12x + 5.','3x² − 12 = 0 gives x = ±2.'])
+];
+
+TOPICS.p23=[
+T('rem','Division & Factor/Remainder Theorems',['algRem','algFac'],
+ 'Divide a polynomial by a linear factor to find a quotient and remainder. The remainder theorem gives the remainder without dividing, and the factor theorem tells you when a bracket divides exactly.',
+ [['p(x) ÷ (x − k) leaves remainder p(k)','remainder theorem'],['(x − k) is a factor ⇔ p(k) = 0','factor theorem'],['for (ax − b): evaluate p(b/a)','']],
+ ['For (2x − 1) evaluate at 1/2, not at 1.','Show the substitution to earn the method mark.','After finding one factor, divide to get the rest.'],
+ 'Show that (x − 2) is a factor of x³ − 3x² + 4 and find the quotient.',
+ ['p(2) = 8 − 12 + 4 = 0, so (x − 2) is a factor.','Dividing gives x³ − 3x² + 4 = (x − 2)(x² − x − 2).','The quotient is x² − x − 2.']),
+T('mod','Modulus Equations and Inequalities',['algMod','modIneq'],
+ 'The modulus |x| is the distance from zero, always non-negative. Solve |expression| = k by splitting into two cases, and |expression| &lt; k as a double inequality.',
+ [['|x − a| = b ⇒ x = a ± b',''],['|f(x)| &lt; k ⇔ −k &lt; f(x) &lt; k',''],['|f(x)| &gt; k ⇔ f(x) &gt; k or f(x) &lt; −k','']],
+ ['Check every answer in the original equation.','Sketch the graphs to see how many solutions there are.','Squaring both sides is useful for |f(x)| = |g(x)|.'],
+ 'Solve |2x − 1| = 7.',
+ ['2x − 1 = 7 gives x = 4.','2x − 1 = −7 gives x = −3.','x = 4 or x = −3.']),
+T('exl','Exps and Logs: Equations and Inequalities',['logSolve','logIneq'],
+ 'Logarithms are the inverse of powers: log<sub>a</sub> b = c means a<sup>c</sup> = b. Take logs of both sides to bring an unknown power down. When dividing by a negative log, an inequality reverses.',
+ [['log a + log b = log(ab)',''],['log a − log b = log('+F('a','b')+')',''],['log a<sup>n</sup> = n log a',''],['a<sup>x</sup> = b ⇒ x = '+F('ln b','ln a'),'']],
+ ['log(a + b) is not log a + log b.','Dividing by a negative number reverses an inequality.','Give answers to 3 significant figures unless told otherwise.'],
+ 'Solve 3<sup>x</sup> &gt; 50.',
+ ['Take logs: x ln 3 &gt; ln 50.','x &gt; 3.912 ÷ 1.0986.','x &gt; 3.56.']),
+T('lin','Transforming Log Graphs to Linear',['logLin'],
+ 'A relationship such as y = Ab<sup>x</sup> or y = ax<sup>n</sup> becomes a straight line after taking logs. The gradient and intercept of that line give the unknown constants.',
+ [['y = Ab<sup>x</sup> ⇒ ln y = (ln b)x + ln A','plot ln y against x'],['y = ax<sup>n</sup> ⇒ ln y = n ln x + ln a','plot ln y against ln x']],
+ ['The intercept is ln A, so A = e<sup>intercept</sup>.','Match the line to Y = mX + c with the correct X and Y.','Give the final constants, not their logs.'],
+ 'A graph of ln y against x is a straight line with gradient 0.5 and intercept 2. Find A and b in y = Ab<sup>x</sup>.',
+ ['ln y = (ln b)x + ln A.','ln b = 0.5, so b = e<sup>0.5</sup> = 1.65.','ln A = 2, so A = e² = 7.39.']),
+T('dbl','Trig: Compound and Double Angles',['trigDouble'],
+ 'Compound angle formulae expand sin(A ± B) and cos(A ± B). Double-angle formulae follow by setting A = B. Use them to simplify an equation to one trig function.',
+ [['sin(A ± B) = sin A cos B ± cos A sin B',''],['cos(A ± B) = cos A cos B ∓ sin A sin B',''],['sin 2A = 2 sin A cos A',''],['cos 2A = cos² A − sin² A = 2cos² A − 1 = 1 − 2sin² A',''],['tan 2A = '+F('2 tan A','1 − tan² A'),'']],
+ ['Pick the form of cos 2A that leaves one function only.','Check the sign of cos A and sin A from the quadrant.','Do not cancel a common trig factor. Factorise instead.'],
+ 'θ is acute and sin θ = 3/5. Find sin 2θ.',
+ ['cos θ = 4/5 (3-4-5 triangle).','sin 2θ = 2 sin θ cos θ = 2 × 3/5 × 4/5.','= 24/25.']),
+T('rfm','Rsin(x+a) and Rcos(x+a)',['rForm'],
+ 'The expression a sin x + b cos x can be written as R sin(x + α) with R = √(a² + b²). This turns an equation into one trig function and gives maximum and minimum values at once.',
+ [['a sin x + b cos x = R sin(x + α)',''],['R = √(a² + b²)',''],['tan α = '+F('b','a'),'check the quadrant'],['greatest value = R, least value = −R','']],
+ ['Expand R sin(x + α) and match coefficients to avoid sign errors.','α must be in the range the question gives.','The maximum of R sin(…) + c is R + c.'],
+ 'Express 3 sin x + 4 cos x in the form R sin(x + α), where 0° &lt; α &lt; 90°.',
+ ['R = √(9 + 16) = 5.','tan α = 4/3, so α = 53.1°.','3 sin x + 4 cos x = 5 sin(x + 53.1°).']),
+T('imd','Implicit Differentiation',['implicit'],
+ 'When y is mixed with x in an equation, differentiate every term with respect to x. A term in y gets a factor dy/dx by the chain rule. Then collect dy/dx terms and make it the subject.',
+ [['d/dx (y²) = 2y '+F('dy','dx'),''],['d/dx (xy) = y + x '+F('dy','dx'),'product rule'],['d/dx (e<sup>y</sup>) = e<sup>y</sup> '+F('dy','dx'),'']],
+ ['Do not forget dy/dx on every y term.','Use the product rule on xy terms.','Substitute the point only after you have found dy/dx.'],
+ 'x² + y² = 25. Find dy/dx at (3, 4).',
+ ['2x + 2y dy/dx = 0.','dy/dx = −x/y.','At (3, 4): dy/dx = −3/4.']),
+T('par','Parametric Differentiation',['param'],
+ 'When x and y are both given in terms of a parameter t, divide the two derivatives: dy/dx = (dy/dt) ÷ (dx/dt).',
+ [['dy/dx = '+F('dy/dt','dx/dt'),''],['tangent: y − y₁ = m(x − x₁)',''],['eliminate t to get a Cartesian equation','']],
+ ['Differentiate each of x and y with respect to t first.','Divide dy/dt by dx/dt, not the other way.','Find x and y at the given t for the point.'],
+ 'x = t² and y = t³. Find dy/dx at t = 2.',
+ ['dx/dt = 2t and dy/dt = 3t².','dy/dx = 3t²/(2t) = 3t/2.','At t = 2: dy/dx = 3.']),
+T('pq','Product and Quotient Rule',['diffChain','prodQuot'],
+ 'Use the product rule for u × v and the quotient rule for u ÷ v. The chain rule handles a function of a function. Also learn the derivatives of e<sup>x</sup>, ln x and the trig functions.',
+ [['product: '+F('d(uv)','dx')+' = u v′ + v u′',''],['quotient: '+F('d','dx')+'('+F('u','v')+') = '+F('v u′ − u v′','v²'),''],['d/dx (e<sup>kx</sup>) = ke<sup>kx</sup>',''],['d/dx (ln x) = '+F('1','x'),''],['d/dx (tan x) = sec² x','']],
+ ['Chain rule: differentiate the outside, keep the inside, then multiply by the derivative of the inside.','Write u, v, u′, v′ clearly before you combine them.','The order in the quotient rule matters.'],
+ 'Differentiate y = x e<sup>2x</sup>.',
+ ['u = x, v = e<sup>2x</sup>, u′ = 1, v′ = 2e<sup>2x</sup>.','dy/dx = x(2e<sup>2x</sup>) + e<sup>2x</sup>(1).','= e<sup>2x</sup>(2x + 1).']),
+T('itr','Integration of Trig Functions',['trigInt'],
+ 'Reverse the standard derivatives. For a linear angle kx, divide by k. Use the double-angle formulae to integrate sin² and cos².',
+ [['∫ sin kx dx = −'+F('1','k')+' cos kx + c',''],['∫ cos kx dx = '+F('1','k')+' sin kx + c',''],['∫ sec² x dx = tan x + c',''],['sin² x = '+F('1 − cos 2x','2'),'']],
+ ['Angles must be in radians for calculus.','Divide by the coefficient of x.','The integral of sin is minus cosine.'],
+ 'Evaluate the integral of sin 2x from 0 to π/2.',
+ ['∫ sin 2x dx = −½ cos 2x.','−½ cos π − (−½ cos 0) = ½ + ½.','= 1.']),
+T('ibp','Integration by Parts',['partsGen'],
+ 'Use integration by parts for a product that is not a reverse chain rule. Choose u to be the part that gets simpler when differentiated, such as x or ln x.',
+ [['∫ u '+F('dv','dx')+' dx = uv − ∫ v '+F('du','dx')+' dx',''],['choose u = x or ln x','dv = the rest']],
+ ['Choose u carefully. Wrong choices make the integral harder.','Include the limits in uv as well.','You may need to apply the method twice.'],
+ 'Find ∫ x e<sup>x</sup> dx.',
+ ['u = x, dv/dx = e<sup>x</sup>, so du/dx = 1 and v = e<sup>x</sup>.','∫ x e<sup>x</sup> dx = x e<sup>x</sup> − ∫ e<sup>x</sup> dx.','= x e<sup>x</sup> − e<sup>x</sup> + c.']),
+T('isub','Integration by Substitution',['subst'],
+ 'Substitution turns a complicated integral into a simple one. Choose u as the inner function, find du, rewrite everything in u, and change the limits.',
+ [['u = g(x), du = g′(x) dx',''],['change limits: x → u','or substitute back at the end']],
+ ['Convert the limits when you substitute.','Every x must be replaced by u.','Check that du matches a factor in the integrand.'],
+ 'Find ∫ 2x(x² + 1)³ dx.',
+ ['Let u = x² + 1, so du = 2x dx.','∫ u³ du = u⁴/4 + c.','= (x² + 1)⁴/4 + c.']),
+T('pfi','Partial Fractions and Integration',['pfCoef','pfInt'],
+ 'Split a rational function into simpler fractions, then integrate each part to give logarithms. Use the cover-up method for linear factors.',
+ [[''+F('Nx + M','(x + a)(x + b)')+' = '+F('A','x + a')+' + '+F('B','x + b'),''],['∫ '+F('1','ax + b')+' dx = '+F('1','a')+' ln|ax + b| + c','']],
+ ['Check by recombining the fractions.','If the fraction is improper, divide first.','Include the modulus signs in the logs.'],
+ 'Express (3x + 5)/((x + 1)(x + 2)) in partial fractions and integrate it.',
+ ['A = (−3 + 5)/(2 − 1) = 2 and B = (−6 + 5)/(1 − 2) = 1.','Partial fractions: 2/(x + 1) + 1/(x + 2).','Integral = 2 ln|x + 1| + ln|x + 2| + c.']),
+T('de','Differential Equations',['deGrowth','deSep'],
+ 'Separate the variables: put all y terms with dy and all x terms with dx, integrate both sides, then use the given condition to find the constant.',
+ [['dy/dx = ky ⇒ y = Ae<sup>kx</sup>',''],['∫ '+F('1','y')+' dy = ∫ f(x) dx','separate']],
+ ['Put the + c on one side straight after integrating.','Use the condition before rearranging for y.','Check that the final formula satisfies the condition.'],
+ 'dy/dx = 2y and y = 3 when x = 0. Find y.',
+ ['∫ 1/y dy = ∫ 2 dx gives ln y = 2x + c.','y = Ae<sup>2x</sup> and A = 3.','y = 3e<sup>2x</sup>.']),
+T('dem','Differential Equations & Modelling',['deModel'],
+ 'Turn a sentence into an equation. "Rate of change is proportional to y" gives dy/dt = ky. Solve it, then use two pieces of information to find the constants.',
+ [['rate of decrease ∝ M ⇒ dM/dt = −kM',''],['M = M₀e<sup>−kt</sup>','solution'],['half-life: t = '+F('ln 2','k'),'']],
+ ['Decay needs a minus sign in the equation.','Use the first condition for A and the second for k.','Check units of time.'],
+ 'The mass of a substance decays at a rate proportional to its mass. 100 g becomes 80 g in 3 years. Find k.',
+ ['M = 100e<sup>−kt</sup>.','80 = 100e<sup>−3k</sup>, so e<sup>−3k</sup> = 0.8.','k = −ln 0.8 ÷ 3 = 0.0744.']),
+T('itc','Iteration with Calculus',['iterCalc','numIter'],
+ 'Use differentiation to produce an equation, usually f′(x) = 0 for a stationary point, then rearrange to x = g(x) and iterate x<sub>n+1</sub> = g(x<sub>n</sub>) from a start value. Use the Ans key and keep full accuracy.',
+ [['x<sub>n+1</sub> = g(x<sub>n</sub>)','iteration'],['stationary point: dy/dx = 0',''],['root between a and b: sign change','f(a) and f(b) differ in sign']],
+ ['Show the rearrangement clearly.','Do not round until the final iteration.','State the sign change and conclude.'],
+ 'The curve y = e<sup>x</sup> − 3x has a stationary point. Find its x-coordinate.',
+ ['dy/dx = e<sup>x</sup> − 3 = 0.','e<sup>x</sup> = 3.','x = ln 3 = 1.099.']),
+T('itr2','Iteration with Graph Sketching or Radians',['iterRad'],
+ 'Sketch two graphs to show how many roots an equation has. Put your calculator in radian mode when the formula involves trig functions of x with no degrees stated.',
+ [['x<sub>n+1</sub> = 1 + cos x<sub>n</sub>','example'],['sketch y = f(x) and y = g(x)','intersections = roots']],
+ ['Use radians unless degrees are stated.','Give the intersection count from the sketch.','Round only at the very end.'],
+ 'x<sub>n+1</sub> = 1 + cos x<sub>n</sub> with x₁ = 1. Find x₂.',
+ ['x₂ = 1 + cos 1 (radians).','cos 1 = 0.5403.','x₂ = 1.540.']),
+T('bn','Binomial Expansion',['binomAny'],
+ 'For any rational power n, the expansion of (1 + x)<sup>n</sup> is an infinite series, valid only when |x| &lt; 1. For (a + bx)<sup>n</sup>, take out a<sup>n</sup> first.',
+ [['(1 + x)<sup>n</sup> = 1 + nx + '+F('n(n − 1)','2!')+'x² + '+F('n(n − 1)(n − 2)','3!')+'x³ + …','|x| &lt; 1'],['(a + bx)<sup>n</sup> = a<sup>n</sup>(1 + '+F('bx','a')+')<sup>n</sup>','valid for |bx/a| &lt; 1']],
+ ['State the validity condition.','Take out the constant first when the bracket does not start with 1.','Keep brackets around negative numbers.'],
+ 'Expand (1 + 2x)<sup>−1</sup> up to the term in x².',
+ ['n = −1: 1 + (−1)(2x) + [(−1)(−2)/2](2x)².','= 1 − 2x + 4x².','Valid for |x| &lt; 1/2.']),
+T('pfb','Partial Fractions and Binomial Expansion',['pfBin'],
+ 'Split an expression into partial fractions, then expand each part with the binomial series. Add the series together term by term.',
+ [['1/(1 − x) = 1 + x + x² + …',''],['1/(1 + kx) = 1 − kx + k²x² − …',''],['valid when |x| &lt; the smaller bound','']],
+ ['Combine the validity ranges. Use the most restrictive one.','Use the cover-up method to avoid solving simultaneous equations.','Add the coefficients of each power of x carefully.'],
+ 'Expand 3/((1 − x)(1 + 2x)) up to the term in x².',
+ ['3/((1 − x)(1 + 2x)) = 1/(1 − x) + 2/(1 + 2x).','1/(1 − x) = 1 + x + x² and 2/(1 + 2x) = 2 − 4x + 8x².','Sum: 3 − 3x + 9x².']),
+T('vec','Vectors',['vecDot','vecDist'],
+ 'Work with position vectors and lines r = a + tb in three dimensions. The scalar product gives angles. Two lines intersect only if one pair of parameter values matches all three coordinates.',
+ [['a · b = a₁b₁ + a₂b₂ + a₃b₃',''],['a · b = |a||b| cos θ','angle between vectors'],['r = a + tb','line, direction b'],['|a| = √(a₁² + a₂² + a₃²)','']],
+ ['Use direction vectors for the angle between lines.','Check all three coordinates match before saying lines intersect.','Distance uses the difference of position vectors.'],
+ 'Find the angle between a = (1, 2, 2) and b = (2, 0, 1).',
+ ['a · b = 2 + 0 + 2 = 4.','|a| = 3 and |b| = √5.','cos θ = 4/(3√5), so θ = 53.4°.']),
+T('cxe','Complex Numbers: Equations and Roots',['cxQuad','cxMod'],
+ 'A complex number is x + iy with i² = −1. Solve quadratics with a negative discriminant using i. For a polynomial with real coefficients, complex roots come in conjugate pairs.',
+ [['i² = −1',''],['(a + bi)* = a − bi','conjugate'],['|z| = √(x² + y²)','modulus'],['z z* = |z|²','']],
+ ['To divide, multiply top and bottom by the conjugate.','Equate real and imaginary parts to solve for unknowns.','Check the roots by substituting back.'],
+ 'Solve z² + 4z + 13 = 0.',
+ ['z = (−4 ± √(16 − 52))/2 = (−4 ± √(−36))/2.','√(−36) = 6i.','z = −2 ± 3i.']),
+T('cxl','Complex Numbers: Equations and Loci',['cxLocus'],
+ 'A locus is the set of points satisfying a condition on z. Interpret |z − a| as the distance from a, and arg(z − a) as the angle from a. Sketch on the Argand diagram.',
+ [['|z − a| = r','circle, centre a, radius r'],['|z − a| = |z − b|','perpendicular bisector of a and b'],['arg(z − a) = θ','half-line from a']],
+ ['Read z − a as the distance from the point a.','Greatest |z| is the distance from the origin to the centre plus the radius.','Shade carefully for inequalities.'],
+ 'Find the greatest value of |z| when |z − 3| = 2.',
+ ['The locus is a circle with centre 3 and radius 2.','The point furthest from the origin lies on the real axis.','Greatest |z| = 3 + 2 = 5.'])
+];
+
+TOPICS.mech=[
+T('kg','Kinematic Graphs',['mechVT'],
+ 'On a velocity–time graph the gradient is acceleration and the area under the graph is displacement. Split the graph into triangles, rectangles and trapezia.',
+ [['gradient = acceleration',''],['area under v–t graph = distance',''],['trapezium area = '+F('a + b','2')+' h','']],
+ ['Convert units to m and s first.','Areas below the axis are negative displacement.','Read the question for distance or displacement.'],
+ 'A particle accelerates from rest to 8 m s<sup>-1</sup> in 4 s, moves at constant speed for 6 s, then decelerates to rest in 2 s. Find the total distance.',
+ ['Stage 1: ½ × 4 × 8 = 16 m.','Stage 2: 8 × 6 = 48 m.','Stage 3: ½ × 2 × 8 = 8 m. Total = 72 m.']),
+T('sh','Suvat: Horizontal',['mechSuvat'],
+ 'For constant acceleration in a straight line, use the five suvat equations. List s, u, v, a, t, mark the three you know, and pick the equation with the unknown you want.',
+ [['v = u + at',''],['s = ut + ½at²',''],['v² = u² + 2as',''],['s = '+F('u + v','2')+' t',''],['s = vt − ½at²','']],
+ ['Take one direction as positive and stay consistent.','Do not use suvat if acceleration changes.','Check units are m and s.'],
+ 'A car accelerates from 5 m s<sup>-1</sup> at 2 m s<sup>-2</sup> for 6 s. Find the distance travelled.',
+ ['s = ut + ½at² = 5 × 6 + ½ × 2 × 36.','= 30 + 36.','= 66 m.']),
+T('sv','Suvat: Vertical',['mechVert'],
+ 'Vertical motion under gravity is suvat with a = 10 m s<sup>-2</sup> downward. Choose up or down as positive and keep the sign of a consistent. At the greatest height v = 0.',
+ [['upward positive: a = −10',''],['greatest height: v = 0',''],['dropped from rest: u = 0','']],
+ ['If upward is positive, a = −10.','At the top of the motion v = 0.','Treat the whole flight as one motion with a = −10.'],
+ 'A ball is thrown upwards at 20 m s<sup>-1</sup>. Find the greatest height.',
+ ['At the top v = 0: 0 = 400 + 2(−10)s.','20s = 400.','s = 20 m.']),
+T('rcf','Resolving Coplanar Forces',['mechRes'],
+ 'Resolve each force into two perpendicular directions. A particle in equilibrium has zero resultant in both directions. Components of a force F at angle θ to the horizontal are F cos θ and F sin θ.',
+ [['horizontal component: F cos θ',''],['vertical component: F sin θ',''],['equilibrium: ΣF = 0 in each direction',''],['weight W = mg','g = 10']],
+ ['Draw a clear force diagram.','Sine and cosine swap depending on which angle you are given.','Include weight and normal reaction.'],
+ 'A force of 50 N acts at an angle α above the horizontal, where cos α = 0.6. Find its horizontal and vertical components.',
+ ['sin α = 0.8 (3-4-5 triangle).','Horizontal = 50 × 0.6 = 30 N.','Vertical = 50 × 0.8 = 40 N.']),
+T('frh','Friction: Horizontal',['mechFricH'],
+ 'Friction opposes motion and cannot exceed μR. On a horizontal surface with no vertical forces other than weight and reaction, R = mg. When motion is about to start friction equals μR.',
+ [['F ≤ μR',''],['limiting friction: F = μR',''],['R = mg','on a horizontal surface'],['F = ma for the resultant','']],
+ ['Friction is only μR when sliding or about to slide.','If the pull is at an angle, R changes.','Include friction in the resultant force.'],
+ 'A 4 kg block on rough horizontal ground (μ = 0.3) is pushed with a horizontal force of 20 N. Find its acceleration.',
+ ['R = 4 × 10 = 40 N, so F = 0.3 × 40 = 12 N.','Resultant = 20 − 12 = 8 N.','a = 8 ÷ 4 = 2 m s<sup>-2</sup>.']),
+T('fri','Friction: On an Incline',['mechFricInc'],
+ 'On a slope, resolve parallel and perpendicular to the plane. R = mg cos θ and the weight component down the slope is mg sin θ. Friction acts up the slope when the particle slides down.',
+ [['R = mg cos θ',''],['weight down slope = mg sin θ',''],['limiting equilibrium: μ = tan θ',''],['F = ma along the slope','']],
+ ['Resolve parallel and perpendicular to the slope.','Friction opposes motion or the tendency to move.','Use the angle between the slope and horizontal.'],
+ 'A particle is released from rest on a rough slope where sin θ = 0.6 and μ = 0.25. Find its acceleration.',
+ ['cos θ = 0.8, so R = 8m.','Friction = 0.25 × 8m = 2m.','ma = 6m − 2m, so a = 4 m s<sup>-2</sup>.']),
+T('cph','Connected Particles: Horizontal or Inclined',['mechConn'],
+ 'Treat each particle separately, with the same tension in a light string. Write F = ma for each, then add the equations to cancel the tension. The system also has one acceleration.',
+ [['whole system: P − R = (m₁ + m₂)a',''],['each particle: T = m₂a (+ resistance)',''],['light string: same tension throughout','']],
+ ['Include resistances for each particle.','The tension does not appear in the whole-system equation.','Check the direction of the acceleration.'],
+ 'A 3 kg particle and a 2 kg particle on a smooth horizontal surface are joined by a light string. A force of 20 N pulls the 3 kg particle. Find the tension.',
+ ['a = 20 ÷ 5 = 4 m s<sup>-2</sup>.','For the 2 kg particle: T = 2 × 4.','T = 8 N.']),
+T('cpv','Connected Particles: Vertical',['mechConnV'],
+ 'Particles hung one below another, or lifted together by a rope, share the same acceleration. Resolve vertically for each particle and for the whole system.',
+ [['lifting: T − mg = ma',''],['T = m(g + a)','accelerating upward'],['whole system: T = (m₁ + m₂)(g + a)','']],
+ ['The tension above must carry all the mass below it.','Take upward positive and be consistent.','Draw the forces on each particle.'],
+ 'A rope lifts two crates of mass 20 kg and 30 kg (one hanging below the other) with acceleration 2 m s<sup>-2</sup>. Find the tension in the rope.',
+ ['The rope supports both: T − 500 = 50 × 2.','T = 600 N.']),
+T('pul','Pulleys',['mechPulley'],
+ 'For two masses over a smooth light pulley the string tension is the same on both sides, and both masses have the same acceleration. Write F = ma for each mass and solve.',
+ [['heavier: Mg − T = Ma',''],['lighter: T − mg = ma',''],['a = '+F('(M − m)g','M + m'),''],['T = '+F('2Mmg','M + m'),'']],
+ ['The heavier mass accelerates down and the lighter up.','Add the equations to eliminate T.','Check that T lies between mg and Mg.'],
+ 'Masses 5 kg and 3 kg hang over a smooth pulley. Find the acceleration and the tension.',
+ ['a = (5 − 3) × 10 ÷ 8 = 2.5 m s<sup>-2</sup>.','T = 3 × 10 + 3 × 2.5 = 37.5 N.']),
+T('pwe','Pulleys and Work/Energy',['mechPulleyE'],
+ 'After finding the acceleration of a pulley system, use suvat to find the speed after a given distance. If the string goes slack, one mass moves freely under gravity.',
+ [['v² = u² + 2as',''],['energy: loss in PE = gain in KE','for the system'],['string slack: a = −g for the rising mass','']],
+ ['Find the speed when the descending mass hits the floor.','The string goes slack when one mass stops.','Use the correct distance, equal for both masses.'],
+ 'Masses 5 kg and 3 kg hang over a smooth pulley and are released from rest. Find the speed when the 5 kg mass has descended 1.6 m.',
+ ['a = 2.5 m s<sup>-2</sup>.','v² = 0 + 2 × 2.5 × 1.6 = 8.','v = 2.83 m s<sup>-1</sup>.']),
+T('gms','General Motion in a Straight Line',['mechCalc'],
+ 'When acceleration is not constant, use calculus. Differentiate displacement to get velocity and velocity to get acceleration. Integrate to go the other way.',
+ [['v = ds/dt',''],['a = dv/dt',''],['s = ∫ v dt',''],['v = ∫ a dt','']],
+ ['Do not use suvat when acceleration changes.','Use the initial conditions to find the constant.','Distance and displacement differ when direction changes.'],
+ 'v = 3t² − 2t. Find the displacement from t = 0 to t = 2.',
+ ['s = ∫ (3t² − 2t) dt = t³ − t².','At t = 2: 8 − 4 = 4.','Displacement = 4 m.']),
+T('mc','Momentum & Collisions',['mechMom','mechMom2'],
+ 'Momentum is mass times velocity. In a collision on a line, total momentum before equals total momentum after. Give each velocity a sign according to direction.',
+ [['momentum = mv',''],['m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂',''],['coalesce: m₁u₁ + m₂u₂ = (m₁ + m₂)v','']],
+ ['A particle moving the other way has negative velocity.','Energy is not conserved in most collisions.','Draw before and after diagrams.'],
+ 'A 2 kg particle moving at 6 m s<sup>-1</sup> hits a stationary 4 kg particle and they coalesce. Find the speed after.',
+ ['2 × 6 = (2 + 4)v.','v = 12 ÷ 6.','v = 2 m s<sup>-1</sup>.']),
+T('cf','Collisions with Friction or Energy',['mechColFric'],
+ 'After a collision, combined particles may slide on a rough surface. Find the speed after the collision with momentum, then use the work–energy principle or suvat with deceleration μg to find the distance.',
+ [['v after collision from momentum',''],['deceleration = μg',''],['distance = '+F('v²','2μg'),'comes to rest']],
+ ['Use momentum for the collision, not energy.','The friction force acts on the combined mass.','The final speed is zero when the particles stop.'],
+ 'A 2 kg particle at 6 m s<sup>-1</sup> hits a stationary 4 kg particle and they coalesce. They slide on a rough surface with μ = 0.2. Find the distance they travel before stopping.',
+ ['v = 12 ÷ 6 = 2 m s<sup>-1</sup>.','Deceleration = 0.2 × 10 = 2 m s<sup>-2</sup>.','s = v² ÷ (2a) = 4 ÷ 4 = 1 m.']),
+T('we','Work and Energy',['mechWork','mechSlide'],
+ 'Work done is force times distance in the direction of the force. The work–energy principle: work done by external forces equals the change in kinetic plus potential energy. Work against friction is lost energy.',
+ [['KE = ½mv²',''],['PE = mgh',''],['work = Fd cos θ',''],['work done = change in KE + change in PE','']],
+ ['Include work done against friction.','Use vertical height for PE, not distance along the slope.','Energy is a scalar. Direction does not matter.'],
+ 'A 2 kg particle slides from rest down a smooth slope from a height of 5 m. Find its speed at the bottom.',
+ ['Loss in PE = gain in KE: mgh = ½mv².','v² = 2 × 10 × 5 = 100.','v = 10 m s<sup>-1</sup>.']),
+T('paf','Power and F=ma',['mechPowerAcc'],
+ 'Power is the rate of doing work. For a moving vehicle, P = Fv, where F is the driving force. Combine with F = ma to find acceleration at a given speed.',
+ [['P = Fv',''],['driving force − resistance = ma',''],['1 kW = 1000 W','']],
+ ['Convert kW to W.','The driving force is not the resultant force.','At constant speed driving force equals resistance.'],
+ 'A 1000 kg car travels at 20 m s<sup>-1</sup> with power 40 kW and resistance 1200 N. Find its acceleration.',
+ ['F = P/v = 40 000 ÷ 20 = 2000 N.','2000 − 1200 = 1000a.','a = 0.8 m s<sup>-2</sup>.']),
+T('pcp','Power and F=ma with Connected Particles',['mechPowerConn'],
+ 'A car towing a trailer has one driving force and separate resistances. Use F = ma for the whole system to find the acceleration, then F = ma for the trailer to find the tension in the tow bar.',
+ [['whole system: P/v − (R₁ + R₂) = (m₁ + m₂)a',''],['trailer: T − R₂ = m₂a','']],
+ ['The tow bar tension acts forward on the trailer and backward on the car.','Include both resistances in the whole-system equation.','Find a first, then T.'],
+ 'A 1000 kg car tows a 400 kg trailer with a 30 kW engine at 15 m s<sup>-1</sup>. Resistances are 800 N on the car and 200 N on the trailer. Find the tension in the tow bar.',
+ ['Driving force = 30 000 ÷ 15 = 2000 N.','2000 − 1000 = 1400a, so a = 0.714 m s<sup>-2</sup>.','T − 200 = 400a gives T = 486 N.'])
+];
+
+TOPICS.stats=[
+T('cfq','Cumulative Frequency',['statCF'],
+ 'A cumulative frequency graph plots the running total against the upper class boundary. Read the median at n/2 and the quartiles at n/4 and 3n/4. Estimate within a class by interpolation.',
+ [['median at '+F('n','2'),''],['Q₁ at '+F('n','4')+', Q₃ at '+F('3n','4'),''],['IQR = Q₃ − Q₁',''],['interpolate: lower + width × '+F('needed','class freq'),'']],
+ ['Plot against the upper boundary.','Use the cumulative total, not the class frequency.','Draw the curve smoothly through the points.'],
+ 'Classes 0–10, 10–20, 20–30, 30–40 have frequencies 8, 14, 20, 8. Estimate the median.',
+ ['n = 50, so the median is the 25th value.','Cumulative: 8, 22, 42. The median is in 20–30.','20 + 10 × (25 − 22)/20 = 21.5.']),
+T('hst','Histograms',['statHist'],
+ 'In a histogram the area of each bar represents frequency. The vertical axis is frequency density = frequency ÷ class width, which allows unequal class widths.',
+ [['frequency density = '+F('frequency','class width'),''],['frequency = f.d. × class width',''],['area = frequency','']],
+ ['Never plot frequency directly when classes are unequal.','Use class boundaries, not labels, to find widths.','Label the axis frequency density.'],
+ 'A bar covers 10 to 30 and has frequency 40. Find its frequency density.',
+ ['Class width = 30 − 10 = 20.','Frequency density = 40 ÷ 20.','= 2.']),
+T('box','Boxplots, Stem & Leaf',['statBox'],
+ 'A box plot shows the minimum, lower quartile, median, upper quartile and maximum. In a stem-and-leaf diagram the data are ordered, so the median and quartiles are found by counting. An outlier is usually beyond 1.5 × IQR from a quartile.',
+ [['median: position (n + 1)/2',''],['Q₁: position (n + 1)/4',''],['Q₃: position 3(n + 1)/4',''],['IQR = Q₃ − Q₁','']],
+ ['Order the data first.','Add a key to a stem-and-leaf diagram.','Count positions carefully.'],
+ 'Data: 3, 5, 6, 8, 9, 11, 14. Find the interquartile range.',
+ ['n = 7. Q₁ is the 2nd value = 5. Q₃ is the 6th value = 11.','IQR = 11 − 5.','= 6.']),
+T('cod','Coding, Mean and Standard Deviation',['statSD','statCode'],
+ 'Standard deviation measures spread: the square root of the variance. If you are given summaries Σ(x − c) and Σ(x − c)², use them to find the mean and variance of x. Adding a constant changes the mean but not the spread.',
+ [['mean = '+F('Σx','n'),''],['variance = '+F('Σx²','n')+' − mean²',''],['standard deviation = √variance',''],['x = y + c: mean + c, SD unchanged','']],
+ ['The standard deviation is the square root of the variance.','Subtract the mean squared.','Coding by multiplying also changes the spread.'],
+ 'n = 10, Σ(x − 50) = 30 and Σ(x − 50)² = 200. Find the mean and standard deviation of x.',
+ ['Mean of (x − 50) = 3, so the mean of x = 53.','Variance = 200/10 − 3² = 11.','SD = √11 = 3.32.']),
+T('prb','Probability',['statProb','statBag'],
+ 'Use tree diagrams, Venn diagrams and tables. Events are independent when P(A ∩ B) = P(A) × P(B), and mutually exclusive when P(A ∩ B) = 0. Conditional probability divides by the probability of the condition.',
+ [['P(A ∪ B) = P(A) + P(B) − P(A ∩ B)',''],['P(A | B) = '+F('P(A ∩ B)','P(B)'),''],['independent: P(A ∩ B) = P(A)P(B)',''],['P(A′) = 1 − P(A)','']],
+ ['Independent and mutually exclusive are different ideas.','For "at least one" use 1 − P(none).','Without replacement, the second probability changes.'],
+ 'A and B are independent, P(A) = 0.3 and P(B) = 0.5. Find P(A ∪ B).',
+ ['P(A ∩ B) = 0.3 × 0.5 = 0.15.','P(A ∪ B) = 0.3 + 0.5 − 0.15.','= 0.65.']),
+T('pcw','Permutations & Combinations (Words)',['statWords'],
+ 'Count arrangements of letters or objects. With repeated items divide by the factorial of each repeat. Treat items that must stay together as one block.',
+ [['n! arrangements of n different items',''],['n objects with repeats: '+F('n!','p!q!…'),''],['block together: arrange the block, then inside it','']],
+ ['Divide by the factorial of each repeated letter.','For "together", multiply by the arrangements inside the block.','For "not together", subtract from the total.'],
+ 'How many different arrangements of the letters of BANANA are there?',
+ ['6 letters with A three times and N twice.','6! ÷ (3! × 2!) = 720 ÷ 12.','= 60.']),
+T('pcg','Permutations & Combinations (Groups)',['statGroups'],
+ 'Selections where order does not matter use <sup>n</sup>C<sub>r</sub>. For a group from two types, choose from each type and multiply. For "at least" cases, add the cases or subtract the unwanted one from the total.',
+ [['<sup>n</sup>C<sub>r</sub> = '+F('n!','r!(n − r)!'),''],['choose from two groups: multiply',''],['"at least one" = total − none','']],
+ ['Order matters for positions (permutations), not for committees.','List the cases when there is a restriction.','Add separate cases, multiply the choices within each.'],
+ 'A committee of 4 is chosen from 5 men and 4 women. How many have exactly 2 women?',
+ ['Women: <sup>4</sup>C<sub>2</sub> = 6. Men: <sup>5</sup>C<sub>2</sub> = 10.','Total = 6 × 10.','= 60.']),
+T('drv','Discrete Random Variables',['statDRV'],
+ 'A probability distribution lists each value x with its probability. The probabilities must add to 1, which lets you find an unknown. The mean E(X) and variance Var(X) summarise the distribution.',
+ [['ΣP(X = x) = 1',''],['E(X) = Σx P(X = x)',''],['Var(X) = E(X²) − [E(X)]²',''],['E(X²) = Σx² P(X = x)','']],
+ ['Add the probabilities and set them to 1 first.','Subtract the square of the mean.','Check that every probability lies between 0 and 1.'],
+ 'P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3. Find E(X).',
+ ['1 × 0.2 + 2 × 0.5 + 3 × 0.3.','= 0.2 + 1 + 0.9.','= 2.1.']),
+T('bnd','Binomial Distribution',['statBinom','statBinomAtLeast'],
+ 'Use a binomial distribution when there are a fixed number n of independent trials, each with the same probability p of success. X counts the successes.',
+ [['X ~ B(n, p)',''],['P(X = r) = <sup>n</sup>C<sub>r</sub> p<sup>r</sup> (1 − p)<sup>n−r</sup>',''],['E(X) = np',''],['Var(X) = np(1 − p)','']],
+ ['State the distribution and its parameters.','For "at least" use the complement.','The trials must be independent with a constant p.'],
+ 'X ~ B(5, 0.4). Find P(X = 2).',
+ ['<sup>5</sup>C<sub>2</sub> = 10.','10 × 0.4² × 0.6³ = 10 × 0.16 × 0.216.','= 0.3456.']),
+T('geo','Geometric Distribution',['statGeo'],
+ 'Use a geometric distribution when trials are repeated until the first success. X is the number of the trial on which the first success occurs.',
+ [['P(X = r) = (1 − p)<sup>r−1</sup>p',''],['P(X &gt; r) = (1 − p)<sup>r</sup>',''],['E(X) = '+F('1','p'),'']],
+ ['The first success happens on trial r, so there are r − 1 failures before it.','P(X &gt; r) means the first r trials all fail.','Do not use this when the number of trials is fixed.'],
+ 'The probability of success is 0.2. Find the probability that the first success is on the 4th trial.',
+ ['3 failures then a success.','0.8³ × 0.2 = 0.512 × 0.2.','= 0.1024.']),
+T('bgd','Binomial and Geometric Distributions',['statBG'],
+ 'Decide which model fits. Fixed number of trials and counting successes: binomial. Waiting for the first success: geometric. Define the random variable before you calculate.',
+ [['B(n, p): fixed n, count successes',''],['Geo(p): trials until first success',''],['both need independent trials with constant p','']],
+ ['Read the question for "first" (geometric) or "in n trials" (binomial).','Write down the distribution you use.','Check conditions before choosing a model.'],
+ 'A player scores with probability 0.3 each shot. Find the probability that the first score is on the 3rd shot, and the probability of exactly 1 score in 3 shots.',
+ ['Geometric: 0.7² × 0.3 = 0.147.','Binomial: <sup>3</sup>C<sub>1</sub> × 0.3 × 0.7² = 3 × 0.147.','= 0.441.']),
+T('ppc','Probability with Perms & Combs',['statPC'],
+ 'When all selections are equally likely, probability is favourable selections divided by total selections. Count both with combinations.',
+ [['P = '+F('favourable','total'),'equally likely outcomes'],['total = <sup>n</sup>C<sub>r</sub>',''],['favourable = product of combinations','']],
+ ['Use the same method for the top and the bottom.','Count unordered selections for both.','Simplify the final fraction.'],
+ 'Four people are chosen at random from 5 boys and 3 girls. Find the probability they are all boys.',
+ ['Total: <sup>8</sup>C<sub>4</sub> = 70.','All boys: <sup>5</sup>C<sub>4</sub> = 5.','Probability = 5/70 = 1/14 = 0.0714.']),
+T('nrm','Normal Distribution',['statNormal','statNormalInv'],
+ 'The normal curve is symmetric and bell-shaped. Standardise X ~ N(μ, σ²) using z = (x − μ)/σ and use the table of Φ. Work backwards with the inverse table to find an unknown value.',
+ [['z = '+F('x − μ','σ'),''],['P(Z &gt; z) = 1 − Φ(z)',''],['P(Z &lt; −z) = 1 − Φ(z)','symmetry'],['P(a &lt; X &lt; b) = Φ(z<sub>b</sub>) − Φ(z<sub>a</sub>)','']],
+ ['Sketch the curve and shade the area.','N(50, 16) has standard deviation 4, not 16.','The table gives the lower tail P(Z &lt; z).'],
+ 'X ~ N(50, 16). Find P(X &lt; 54).',
+ ['σ = 4, so z = (54 − 50)/4 = 1.','Φ(1) = 0.8413.','P(X &lt; 54) = 0.8413.']),
+T('nab','Approximating Binomial using Normal Distribution',['statNormApprox'],
+ 'When n is large and np and nq are both greater than 5, B(n, p) is approximately N(np, npq). Apply a continuity correction of ±0.5 because the binomial is discrete.',
+ [['B(n, p) ≈ N(np, npq)','np &gt; 5 and nq &gt; 5'],['P(X ≤ k) ≈ P(Y &lt; k + 0.5)','continuity correction'],['P(X ≥ k) ≈ P(Y &gt; k − 0.5)','']],
+ ['The second parameter of N is the variance npq, so σ = √(npq).','Use ±0.5 in the right direction.','State the approximating distribution.'],
+ 'X ~ B(100, 0.5). Use a normal approximation to find P(X ≤ 55).',
+ ['N(50, 25), so σ = 5.','z = (55.5 − 50)/5 = 1.1.','P = Φ(1.1) = 0.8643.']),
+T('mix','Mixed Distributions – Approximations',['statNormApprox','statApproxMixed'],
+ 'Some questions combine a normal approximation with another distribution, or ask for an interval. Work out which distribution applies at each step. For an interval, apply a continuity correction at each end.',
+ [['P(a ≤ X ≤ b) ≈ P(a − 0.5 &lt; Y &lt; b + 0.5)',''],['P(X &gt; k) ≈ P(Y &gt; k + 0.5)',''],['P(X &lt; k) ≈ P(Y &lt; k − 0.5)','']],
+ ['Correct each end of an interval separately.','Check the approximation conditions.','Do not round z before using the table.'],
+ 'X ~ B(100, 0.2). Use a normal approximation to find P(X ≥ 25).',
+ ['N(20, 16), so σ = 4.','P(X ≥ 25) ≈ P(Y &gt; 24.5): z = 4.5/4 = 1.125.','1 − Φ(1.125) = 1 − 0.8697 = 0.1303.'])
+];
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[ri(0,a.length-1)];
+const sg=n=>n<0?'− '+(-n):'+ '+n;
+const nCr=(n,r)=>{let v=1;for(let i=1;i<=r;i++)v=v*(n-r+i)/i;return Math.round(v)};
+const nPr=(n,r)=>{let v=1;for(let i=0;i<r;i++)v*=n-i;return v};
+const dg=r=>r*Math.PI/180;
+function poly(terms){let s='';terms.forEach(([c,p])=>{if(!c)return;const a=Math.abs(c);let b=(a===1&&p!==0)?'':String(a);if(p===1)b+='x';else if(p>1)b+='x<sup>'+p+'</sup>';s+=!s?((c<0?'−':'')+b):((c<0?' − ':' + ')+b)});return s||'0'}
+function Phi(z){const t=1/(1+0.2316419*Math.abs(z));const d=0.3989423*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+const cxs=(a,b)=>a+' '+(b<0?'−':'+')+' '+Math.abs(b)+'i';
+const TRI=[[3,4,5],[5,12,13],[8,15,17],[6,8,10],[9,12,15]];
+
+const GEN={
+quadK(){const m=ri(2,7),c=m*m;return{q:'Find the positive value of <i>k</i> for which <span class="m">x² + kx + '+c+' = 0</span> has equal roots.',ans:2*m,dp:0,
+ steps:['Equal roots means b² − 4ac = 0.','k² − 4(1)('+c+') = 0, so k² = '+4*c+'.','k = '+2*m+' (the positive value).']}},
+quadSq(){const p=ri(1,6)*pick([-1,1]),b=2*p,c=ri(-10,12),q=c-p*p;return{q:'Write <span class="m">'+poly([[1,2],[b,1],[c,0]])+'</span> in the form <span class="m">(x + p)² + q</span>. Find q.',ans:q,dp:0,
+ steps:['Halve the coefficient of x: p = '+p+'.','(x '+sg(p)+')² gives a constant of '+p*p+', which must be taken off.','q = '+c+' − '+p*p+' = '+q+'.']}},
+funcComp(){const a=ri(2,5),b=ri(-4,6),c=ri(-3,5),p=ri(1,4),g=p*p+c;return{q:'<span class="m">f(x) = '+poly([[a,1],[b,0]])+'</span> and <span class="m">g(x) = '+poly([[1,2],[c,0]])+'</span>. Find <span class="m">fg('+p+')</span>.',ans:a*g+b,dp:0,
+ steps:['Work from the inside: g('+p+') = '+p*p+' '+sg(c)+' = '+g+'.','f('+g+') = '+a+'×'+g+' '+sg(b)+' = '+(a*g+b)+'.']}},
+coordDist(){const t=pick(TRI),x=ri(-4,4),y=ri(-4,4),sx=pick([-1,1]),sy=pick([-1,1]);return{q:'Find the distance between <span class="m">A('+x+', '+y+')</span> and <span class="m">B('+(x+sx*t[0])+', '+(y+sy*t[1])+')</span>.',ans:t[2],dp:0,
+ steps:['Differences: Δx = '+t[0]+', Δy = '+t[1]+' (sign does not matter once squared).','d = √('+t[0]+'² + '+t[1]+'²) = √'+(t[0]*t[0]+t[1]*t[1])+' = '+t[2]+'.']}},
+coordPerp(){const a=ri(1,5)*pick([-1,1]),b=ri(1,5),c=ri(1,9);return{q:'A line has equation <span class="m">'+(b===1?'':b)+'y = '+poly([[a,1],[c,0]])+'</span>. Find the gradient of a line perpendicular to it. Give a decimal or a fraction such as −3/4.',ans:-b/a,dp:3,
+ steps:['Divide by '+b+': the gradient is '+a+'/'+b+'.','Perpendicular gradient = −1 ÷ ('+a+'/'+b+') = −'+b+'/'+a+' = '+(-b/a).toFixed(3)+'.']}},
+circArc(){const r=ri(4,12),t=pick([0.5,0.6,0.8,1.2,1.5,1.8]);if(Math.random()<.5)return{q:'A sector has radius '+r+' cm and angle '+t+' radians. Find the arc length in cm.',ans:r*t,dp:2,steps:['s = rθ = '+r+' × '+t+' = '+(r*t).toFixed(2)+' cm.']};
+ return{q:'A sector has radius '+r+' cm and angle '+t+' radians. Find its area in cm².',ans:0.5*r*r*t,dp:2,steps:['A = ½r²θ = ½ × '+r+'² × '+t+'.','= '+(0.5*r*r*t).toFixed(2)+' cm².']}},
+trigSolve(){const T=[['2 sin x = 1','sin',30],['2 sin x = √2','sin',45],['2 sin x = √3','sin',60],['2 cos x = 1','cos',60],['2 cos x = √2','cos',45],['2 cos x = √3','cos',30],['tan x = 1','tan',45],['tan x = √3','tan',60],['√3 tan x = 1','tan',30]];
+ const [eq,f,th]=pick(T);const big=f==='sin'?180-th:f==='cos'?360-th:180+th;const rule=f==='sin'?'180° − '+th+'°':f==='cos'?'360° − '+th+'°':'180° + '+th+'°';
+ return{q:'Solve <span class="m">'+eq+'</span> for 0° ≤ x ≤ 360°. Enter the larger of the two solutions, in degrees.',ans:big,dp:0,
+ steps:['Rearrange to get '+f+' x as an exact value. The principal value is '+th+'°.','The second solution comes from the symmetry of the '+f+' graph: '+rule+' = '+big+'°.','The solutions are '+th+'° and '+big+'°, so the larger is '+big+'°.']}},
+serAP(){const a=ri(2,9),d=ri(2,6),n=ri(8,20);if(Math.random()<.5)return{q:'An arithmetic progression has first term '+a+' and common difference '+d+'. Find the '+n+'th term.',ans:a+(n-1)*d,dp:0,steps:['u<sub>n</sub> = a + (n − 1)d.','= '+a+' + '+(n-1)+'×'+d+' = '+(a+(n-1)*d)+'.']};
+ return{q:'An arithmetic progression has first term '+a+' and common difference '+d+'. Find the sum of the first '+n+' terms.',ans:n*(2*a+(n-1)*d)/2,dp:0,steps:['S<sub>n</sub> = n/2 (2a + (n − 1)d).','= '+n+'/2 × ('+2*a+' + '+(n-1)*d+') = '+n*(2*a+(n-1)*d)/2+'.']}},
+serGP(){const a=ri(2,12),[rn,rd]=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5]]);const s=a*rd/(rd-rn);return{q:'A geometric progression has first term '+a+' and common ratio '+F(rn,rd)+'. Find the sum to infinity. Give your answer to 2 decimal places if needed.',ans:s,dp:2,
+ steps:['|r| = '+rn+'/'+rd+' &lt; 1, so the sum to infinity exists.','S<sub>∞</sub> = a ÷ (1 − r) = '+a+' ÷ '+F(rd-rn,rd)+'.','= '+s.toFixed(2)+'.']}},
+diffGrad(){const a=ri(1,4),b=ri(-5,5),c=ri(-6,6),p=ri(1,3),g=3*a*p*p+2*b*p;return{q:'Find the gradient of the curve <span class="m">y = '+poly([[a,3],[b,2],[c,0]])+'</span> at the point where x = '+p+'.',ans:g,dp:0,
+ steps:['dy/dx = '+poly([[3*a,2],[2*b,1]])+'.','At x = '+p+': 3×'+a+'×'+p*p+' '+sg(2*b*p)+' = '+g+'.']}},
+integDef(){const m=ri(1,3),a=3*m,b=ri(1,6),k=ri(1,3);return{q:'Evaluate <span class="m">∫<sub>0</sub><sup>'+k+'</sup> ('+a+'x² + '+b+') dx</span>.',ans:m*k**3+b*k,dp:0,
+ steps:['Integrate: '+m+'x³ + '+b+'x.','At x = '+k+': '+m*k**3+' + '+b*k+' = '+(m*k**3+b*k)+'. At x = 0 the value is 0.']}},
+algRem(){const k=ri(1,3)*pick([-1,1]),a=ri(-4,4),b=ri(-5,5),c=ri(-6,6),r=k**3+a*k*k+b*k+c;return{q:'<span class="m">p(x) = '+poly([[1,3],[a,2],[b,1],[c,0]])+'</span> is divided by <span class="m">(x '+sg(-k)+')</span>. Find the remainder.',ans:r,dp:0,
+ steps:['By the remainder theorem the remainder is p('+k+').','p('+k+') = '+k**3+' '+sg(a*k*k)+' '+sg(b*k)+' '+sg(c)+' = '+r+'.']}},
+algFac(){const k=ri(1,4)*pick([-1,1]),a=ri(-4,4),b=ri(-5,5),c=-(k**3+a*k*k+b*k);return{q:'<span class="m">(x '+sg(-k)+')</span> is a factor of <span class="m">'+poly([[1,3],[a,2],[b,1]])+' + c</span>. Find the value of c.',ans:c,dp:0,
+ steps:['If (x '+sg(-k)+') is a factor then p('+k+') = 0.','Substitute x = '+k+': '+(k**3+a*k*k+b*k)+' + c = 0.','c = '+c+'.']}},
+algMod(){const a=ri(2,4),b=ri(-5,5),c=ri(2,9),x=(c-b)/a;return{q:'Solve <span class="m">|'+poly([[a,1],[b,0]])+'| = '+c+'</span>. Enter the larger solution (decimal or fraction).',ans:x,dp:2,
+ steps:['Two cases: '+poly([[a,1],[b,0]])+' = '+c+' or '+poly([[a,1],[b,0]])+' = −'+c+'.','Case 1: x = ('+c+' '+sg(-b)+')/'+a+' = '+x.toFixed(2)+'.','Case 2: x = (−'+c+' '+sg(-b)+')/'+a+' = '+((-c-b)/a).toFixed(2)+'.','The larger is '+x.toFixed(2)+'.']}},
+logSolve(){const a=ri(2,7),b=ri(10,90),x=Math.log(b)/Math.log(a);return{q:'Solve <span class="m">'+a+'<sup>x</sup> = '+b+'</span>. Give x to 3 decimal places.',ans:x,dp:3,
+ steps:['Take logs of both sides: x ln '+a+' = ln '+b+'.','x = ln '+b+' ÷ ln '+a+' = '+Math.log(b).toFixed(4)+' ÷ '+Math.log(a).toFixed(4)+'.','x = '+x.toFixed(3)+'.']}},
+diffChain(){const n=ri(3,5),a=ri(2,4),b=ri(-3,3),p=ri(0,2),u=a*p+b,r=n*a*u**(n-1);return{q:'<span class="m">y = ('+poly([[a,1],[b,0]])+')<sup>'+n+'</sup></span>. Find the value of dy/dx when x = '+p+'.',ans:r,dp:0,
+ steps:['Chain rule: dy/dx = '+n+' × '+a+' × ('+poly([[a,1],[b,0]])+')<sup>'+(n-1)+'</sup>.','At x = '+p+', the bracket is '+u+'.','dy/dx = '+n*a+' × '+u+'<sup>'+(n-1)+'</sup> = '+r+'.']}},
+integExp(){const a=ri(2,4),k=ri(1,2),v=(Math.exp(a*k)-1)/a;return{q:'Evaluate <span class="m">∫<sub>0</sub><sup>'+k+'</sup> e<sup>'+a+'x</sup> dx</span> to 3 decimal places.',ans:v,dp:3,
+ steps:['∫ e<sup>'+a+'x</sup> dx = (1/'+a+')e<sup>'+a+'x</sup>.','= (1/'+a+')(e<sup>'+a*k+'</sup> − 1) = (1/'+a+')('+Math.exp(a*k).toFixed(4)+' − 1).','= '+v.toFixed(3)+'.']}},
+numIter(){const a=ri(2,5),b=ri(1,8),p=ri(1,3),x2=Math.sqrt(a*p+b),x3=Math.sqrt(a*x2+b);return{q:'<span class="m">x<sub>n+1</sub> = √('+a+'x<sub>n</sub> + '+b+')</span> with <span class="m">x<sub>1</sub> = '+p+'</span>. Find x<sub>3</sub> to 3 decimal places.',ans:x3,dp:3,
+ steps:['x<sub>2</sub> = √('+a+'×'+p+' + '+b+') = '+x2.toFixed(4)+'. Keep full accuracy on the calculator.','x<sub>3</sub> = √('+a+'×'+x2.toFixed(4)+' + '+b+') = '+x3.toFixed(3)+'.']}},
+vecDot(){const A=[ri(-3,4),ri(-3,4),ri(-3,4)],B=[ri(-3,4),ri(-3,4),ri(-3,4)],d=A[0]*B[0]+A[1]*B[1]+A[2]*B[2];const v=x=>'('+x.join(', ')+')';return{q:'Find the scalar product <span class="m">a · b</span> where <span class="m">a = '+v(A)+'</span> and <span class="m">b = '+v(B)+'</span>.',ans:d,dp:0,
+ steps:['Multiply matching components and add.','('+A[0]+')('+B[0]+') + ('+A[1]+')('+B[1]+') + ('+A[2]+')('+B[2]+') = '+d+'.']}},
+deGrowth(){const k=pick([0.5,1,2]),A=ri(2,6),t=pick([1,2]),v=A*Math.exp(k*t);return{q:'<span class="m">dy/dx = '+(k===1?'':k)+'y</span> and y = '+A+' when x = 0. Find y when x = '+t+', to 2 decimal places.',ans:v,dp:2,
+ steps:['Separate: ∫ 1/y dy = ∫ '+k+' dx gives ln y = '+k+'x + c.','So y = Ae<sup>'+k+'x</sup>, and A = '+A+' from the condition.','y = '+A+'e<sup>'+k*t+'</sup> = '+v.toFixed(2)+'.']}},
+cxMod(){if(Math.random()<.5){const t=pick(TRI),a=t[0]*pick([-1,1]),b=t[1]*pick([-1,1]);return{q:'Find the modulus of <span class="m">z = '+cxs(a,b)+'</span>.',ans:t[2],dp:0,steps:['|z| = √(a² + b²) = √('+a*a+' + '+b*b+') = √'+(a*a+b*b)+' = '+t[2]+'.']}}
+ const a=ri(1,4),b=ri(1,4),c=ri(1,4),d=ri(-3,3),re=a*c-b*d,im=a*d+b*c;return{q:'<span class="m">z = '+cxs(a,b)+'</span> and <span class="m">w = '+cxs(c,d)+'</span>. Find the imaginary part of zw (the coefficient of i).',ans:im,dp:0,
+ steps:['(a + bi)(c + di) = (ac − bd) + (ad + bc)i, using i² = −1.','Real part: '+a*c+' − ('+b*d+') = '+re+'.','Imaginary part: '+a*d+' + '+b*c+' = '+im+'.']}},
+mechIncline(){const m=ri(2,10),t=pick([20,30,40,50]),w=m*10,f=w*Math.sin(dg(t));return{q:'A particle of mass '+m+' kg rests on a smooth plane inclined at '+t+'° to the horizontal. Find the force, in N, acting up the slope that keeps it in equilibrium. Give 1 decimal place.',ans:f,dp:1,
+ steps:['Weight W = '+m+' × 10 = '+w+' N.','Resolve along the slope: F = W sin '+t+'° = '+w+' × '+Math.sin(dg(t)).toFixed(4)+'.','F = '+f.toFixed(1)+' N.']}},
+mechSuvat(){const u=ri(0,6),a=ri(1,4);if(Math.random()<.5){const t=ri(3,10),s=u*t+a*t*t/2;return{q:'A particle moves in a straight line with initial speed '+u+' m s<sup>-1</sup> and constant acceleration '+a+' m s<sup>-2</sup>. Find the distance travelled in '+t+' s.',ans:s,dp:1,unit:' m',steps:['s = ut + ½at² = '+u+'×'+t+' + ½×'+a+'×'+t+'².','= '+u*t+' + '+a*t*t/2+' = '+s+' m.']}}
+ const s=ri(10,40),v=Math.sqrt(u*u+2*a*s);return{q:'A particle has initial speed '+u+' m s<sup>-1</sup> and constant acceleration '+a+' m s<sup>-2</sup>. Find its speed after it has travelled '+s+' m. Give 2 decimal places.',ans:v,dp:2,unit:' m s<sup>-1</sup>',steps:['Use v² = u² + 2as (no t needed).','v² = '+u*u+' + 2×'+a+'×'+s+' = '+(u*u+2*a*s)+'.','v = '+v.toFixed(2)+' m s<sup>-1</sup>.']}},
+mechVT(){const u=ri(0,6),v=ri(8,20),t=ri(4,10),T=ri(5,20),d=(u+v)/2*t+v*T;return{q:'A particle accelerates uniformly from '+u+' m s<sup>-1</sup> to '+v+' m s<sup>-1</sup> in '+t+' s, then travels at constant speed for a further '+T+' s. Find the total distance in m.',ans:d,dp:1,
+ steps:['First stage (trapezium area): ('+u+' + '+v+')/2 × '+t+' = '+(u+v)/2*t+' m.','Second stage (rectangle): '+v+' × '+T+' = '+v*T+' m.','Total = '+d+' m.']}},
+mechNewton(){const m=ri(2,12),R=ri(5,25),F=R+ri(10,60),a=(F-R)/m;return{q:'A box of mass '+m+' kg is pulled along a horizontal floor by a force of '+F+' N. A resistance of '+R+' N opposes the motion. Find the acceleration in m s<sup>-2</sup>, to 2 decimal places.',ans:a,dp:2,
+ steps:['Resultant force = '+F+' − '+R+' = '+(F-R)+' N.','F = ma gives a = '+(F-R)+' ÷ '+m+' = '+a.toFixed(2)+' m s<sup>-2</sup>.']}},
+mechMom(){const m1=ri(2,6),u1=ri(4,10),m2=ri(2,8),v=m1*u1/(m1+m2);return{q:'A particle of mass '+m1+' kg moving at '+u1+' m s<sup>-1</sup> collides with a stationary particle of mass '+m2+' kg. They coalesce. Find the speed after impact in m s<sup>-1</sup>, to 2 decimal places.',ans:v,dp:2,
+ steps:['Conservation of momentum: '+m1+'×'+u1+' = ('+m1+' + '+m2+')v.','v = '+m1*u1+' ÷ '+(m1+m2)+' = '+v.toFixed(2)+'.']}},
+mechWork(){const m=ri(2,8),u=ri(2,6),v=ri(8,14),w=m*(v*v-u*u)/2;return{q:'A particle of mass '+m+' kg increases its speed from '+u+' m s<sup>-1</sup> to '+v+' m s<sup>-1</sup> on a horizontal surface with no resistance. Find the work done in J.',ans:w,dp:1,
+ steps:['Work done = change in kinetic energy.','½×'+m+'×'+v+'² − ½×'+m+'×'+u+'² = '+m*v*v/2+' − '+m*u*u/2+' = '+w+' J.']}},
+mechPower(){const F=ri(4,20)*100,v=ri(10,30),P=F*v/1000;return{q:'A car moves at constant speed '+v+' m s<sup>-1</sup> with a driving force of '+F+' N. Find the power developed in kW.',ans:P,dp:1,
+ steps:['P = Fv = '+F+' × '+v+' = '+F*v+' W.','Divide by 1000: '+P+' kW.']}},
+statSD(){const n=ri(8,12),xs=Array.from({length:n},()=>ri(2,15)),S=xs.reduce((a,b)=>a+b,0),S2=xs.reduce((a,b)=>a+b*b,0),mean=S/n,sd=Math.sqrt(S2/n-mean*mean);return{q:'For '+n+' values, Σx = '+S+' and Σx² = '+S2+'. Find the standard deviation to 3 decimal places.',ans:sd,dp:3,
+ steps:['Mean = '+S+' ÷ '+n+' = '+mean.toFixed(4)+'.','Variance = '+S2+'/'+n+' − '+mean.toFixed(4)+'² = '+(S2/n-mean*mean).toFixed(4)+'.','Standard deviation = √variance = '+sd.toFixed(3)+'.']}},
+statComb(){if(Math.random()<.5){const n=ri(6,12),r=ri(2,4);return{q:'A team of '+r+' people is chosen from '+n+' volunteers. How many different teams are possible?',ans:nCr(n,r),dp:0,steps:['Order does not matter, so use combinations.','<sup>'+n+'</sup>C<sub>'+r+'</sub> = '+nCr(n,r)+'.']}}
+ const n=ri(6,12);return{q:n+' runners enter a race. In how many ways can gold, silver and bronze be awarded?',ans:nPr(n,3),dp:0,steps:['Order matters here, so use permutations.','<sup>'+n+'</sup>P<sub>3</sub> = '+n+' × '+(n-1)+' × '+(n-2)+' = '+nPr(n,3)+'.']}},
+statProb(){const p=ri(1,9)/10,q=ri(1,9)/10;if(Math.random()<.5){const v=p+q-p*q;return{q:'A and B are independent events with P(A) = '+p+' and P(B) = '+q+'. Find P(A ∪ B).',ans:v,dp:3,steps:['P(A ∩ B) = '+p+' × '+q+' = '+(p*q).toFixed(3)+'.','P(A ∪ B) = '+p+' + '+q+' − '+(p*q).toFixed(3)+' = '+v.toFixed(3)+'.']}}
+ const v=(1-p)*(1-q);return{q:'A and B are independent events with P(A) = '+p+' and P(B) = '+q+'. Find the probability that neither A nor B occurs.',ans:v,dp:3,steps:['Independent, so the complements are independent too.','(1 − '+p+')(1 − '+q+') = '+v.toFixed(3)+'.']}},
+statDRV(){const a=ri(1,3),b=ri(1,3),c=ri(1,3),d=10-a-b-c,e=(a+2*b+3*c+4*d)/10;return{q:'X takes the values 1, 2, 3, 4 with P(X = 1) = '+a/10+', P(X = 2) = '+b/10+', P(X = 3) = '+c/10+' and P(X = 4) = k. Find E(X).',ans:e,dp:2,
+ steps:['The probabilities add to 1, so k = 1 − '+(a+b+c)/10+' = '+d/10+'.','E(X) = 1×'+a/10+' + 2×'+b/10+' + 3×'+c/10+' + 4×'+d/10+'.','= '+e.toFixed(2)+'.']}},
+statBinom(){const n=ri(4,8),p=pick([0.2,0.3,0.4,0.5,0.6]),r=ri(1,n-1),v=nCr(n,r)*p**r*(1-p)**(n-r);return{q:'X ~ B('+n+', '+p+'). Find P(X = '+r+') to 4 decimal places.',ans:v,dp:4,
+ steps:['P(X = r) = <sup>n</sup>C<sub>r</sub> p<sup>r</sup> q<sup>n−r</sup> with q = '+(1-p).toFixed(1)+'.','= '+nCr(n,r)+' × '+p+'<sup>'+r+'</sup> × '+(1-p).toFixed(1)+'<sup>'+(n-r)+'</sup> = '+v.toFixed(4)+'.']}},
+statNormal(){const mu=ri(20,80),s=pick([2,4,6,8,10]),z=pick([-1.5,-1,-0.5,0.5,1,1.5,2]),x=mu+z*s,lower=Math.random()<.5,pz=Phi(z),v=lower?pz:1-pz;return{q:'X ~ N('+mu+', '+s*s+'). Find P(X '+(lower?'&lt;':'&gt;')+' '+x+') to 3 decimal places.',ans:v,dp:3,
+ steps:['The standard deviation is σ = √'+s*s+' = '+s+'.','z = ('+x+' − '+mu+') ÷ '+s+' = '+z+'.','Φ('+z+') = '+pz.toFixed(4)+(lower?'.':', so the upper tail is 1 − '+pz.toFixed(4)+'.'),'Answer: '+v.toFixed(3)+'.']}}
+};
+
+/* ---- new generators: Pure 1 ---- */
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
+const m2=n=>String(n).replace('-','−');
+function cubicSP(){let p,q;do{p=ri(-4,3);q=ri(p+2,5)}while((p+q)%2);return{p,q,c2:-3*(p+q)/2,c1:3*p*q}}
+Object.assign(GEN,{
+funcInv(){const a=nz(2,5),b=nz(-6,6),x=ri(-3,8),c=a*x+b;
+ return{q:'<span class="m">f(x) = '+poly([[a,1],[b,0]])+'</span>. Find the value of <span class="m">f<sup>-1</sup>('+c+')</span>.',ans:x,dp:0,
+ steps:['Let f(x) = '+c+': '+poly([[a,1],[b,0]])+' = '+c+'.','x = ('+c+' '+sg(-b)+') ÷ '+a+' = '+x+'.','So f<sup>-1</sup>('+c+') = '+x+'.']}},
+trGraph(){const k=ri(2,5),a=ri(1,3)*k*pick([-1,1]),b=nz(-6,6);
+ const L=[
+  ['f(x + '+k+')','x',a-k,'A translation of '+k+' units in the negative x-direction, so x becomes '+a+' − '+k+'.'],
+  ['f(x − '+k+')','x',a+k,'A translation of '+k+' units in the positive x-direction, so x becomes '+a+' + '+k+'.'],
+  ['f(x) + '+k,'y',b+k,'A translation of '+k+' units up, so y becomes '+b+' + '+k+'.'],
+  ['f(x) − '+k,'y',b-k,'A translation of '+k+' units down, so y becomes '+b+' − '+k+'.'],
+  [k+'f(x)','y',k*b,'A stretch of factor '+k+' parallel to the y-axis, so y is multiplied by '+k+'.'],
+  ['f('+k+'x)','x',a/k,'A stretch of factor 1/'+k+' parallel to the x-axis, so x is divided by '+k+'.'],
+  ['−f(x)','y',-b,'A reflection in the x-axis, so y changes sign.'],
+  ['f(−x)','x',-a,'A reflection in the y-axis, so x changes sign.']];
+ const [lab,w,ans,why]=pick(L);
+ return{q:'The point <span class="m">P('+a+', '+b+')</span> lies on the curve <span class="m">y = f(x)</span>. Find the '+w+'-coordinate of the image of P on the curve <span class="m">y = '+lab+'</span>.',ans,dp:0,
+ steps:[why,'The '+w+'-coordinate of the image is '+ans+'.']}},
+trigGraph(){const a=ri(2,6),b=ri(2,4),c=ri(-3,3),fn=pick(['sin','cos']);
+ const eq='y = '+a+' '+fn+' '+b+'x'+(c?' '+sg(c):'');
+ const V=[['the amplitude',a,['In y = a '+fn+' bx + c the amplitude is a = '+a+'.']],
+  ['the period, in degrees',360/b,['Period = 360° ÷ b = 360° ÷ '+b+' = '+360/b+'°.']],
+  ['the maximum value of y',a+c,['The curve oscillates '+a+' either side of '+c+'.','Maximum = '+c+' + '+a+' = '+(a+c)+'.']],
+  ['the minimum value of y',c-a,['The curve oscillates '+a+' either side of '+c+'.','Minimum = '+c+' − '+a+' = '+(c-a)+'.']]];
+ const [w,ans,st]=pick(V);
+ return{q:'For the curve <span class="m">'+eq+'</span>, find '+w+'.',ans,dp:0,steps:st}},
+funcTr(){const p=nz(-4,4),q=nz(-6,6),k=ri(0,3),v=(k-p)**2+q;
+ return{q:'<span class="m">f(x) = x²</span>. The graph of y = f(x) is translated '+Math.abs(p)+' unit'+(Math.abs(p)>1?'s':'')+' '+(p>0?'right':'left')+' and '+Math.abs(q)+' unit'+(Math.abs(q)>1?'s':'')+' '+(q>0?'up':'down')+' to give <span class="m">y = g(x)</span>. Find g('+k+').',ans:v,dp:0,
+ steps:['Translating by ('+p+', '+q+') gives g(x) = (x '+sg(-p)+')² '+sg(q)+'.','g('+k+') = ('+k+' '+sg(-p)+')² '+sg(q)+' = '+(k-p)**2+' '+sg(q)+' = '+v+'.']}},
+circRad(){const a=ri(-4,5),b=ri(-4,5),r=ri(2,7),c=a*a+b*b-r*r;
+ const eq='x² + y² '+(a?sg(-2*a)+'x ':'')+(b?sg(-2*b)+'y ':'')+(c?sg(c)+' ':'')+'= 0';
+ const V=[['the radius of the circle',r,'r² = a² + b² − c = '+a*a+' + '+b*b+' − ('+c+') = '+r*r+', so r = '+r+'.'],
+  ['the x-coordinate of the centre',a,'Compare with x² + y² − 2ax − 2by + c = 0: −2a = '+(-2*a)+', so a = '+a+'.'],
+  ['the y-coordinate of the centre',b,'Compare with x² + y² − 2ax − 2by + c = 0: −2b = '+(-2*b)+', so b = '+b+'.']];
+ const [w,ans,st]=pick(V);
+ return{q:'A circle has equation <span class="m">'+eq+'</span>. Find '+w+'.',ans,dp:0,steps:['Complete the square: (x '+sg(-a)+')² + (y '+sg(-b)+')² = '+r*r+'.','Centre ('+a+', '+b+'), radius '+r+'.',st]}},
+cgDisc(){const b=ri(-4,6),d=nz(-4,4),m=b-2*d,c=ri(0,8),k=c-d*d;if(m===0)return GEN.cgDisc();
+ return{q:'The line <span class="m">y = '+poly([[m,1]])+' + k</span> is a tangent to the curve <span class="m">y = '+poly([[1,2],[b,1],[c,0]])+'</span>. Find the value of k.',ans:k,dp:0,
+ steps:['Equate: x² '+(b-m>=0?'+ ':'− ')+Math.abs(b-m)+'x + ('+c+' − k) = 0, a quadratic in x.','Tangent means b² − 4ac = 0: '+(b-m)**2+' − 4('+c+' − k) = 0.','So '+c+' − k = '+(b-m)**2/4+' and k = '+k+'.']}},
+trigIdent(){const [x,y,h]=pick(TRI.slice(0,3));const f=Math.random()<.5;
+ if(f){const w=pick(['cos','tan']);const ans=w==='cos'?y/h:x/y;
+  return{q:'θ is acute and <span class="m">sin θ = '+x+'/'+h+'</span>. Find '+w+' θ. Give a decimal to 3 d.p. or a fraction.',ans,dp:3,steps:['cos² θ = 1 − sin² θ = 1 − '+x*x+'/'+h*h+' = '+y*y+'/'+h*h+'.','cos θ = '+y+'/'+h+' (positive, θ is acute).',w==='cos'?'cos θ = '+(y/h).toFixed(3)+'.':'tan θ = sin θ ÷ cos θ = '+x+'/'+y+' = '+(x/y).toFixed(3)+'.']}}
+ const w=pick(['sin','tan']);const ans=w==='sin'?x/h:x/y;
+ return{q:'θ is acute and <span class="m">cos θ = '+y+'/'+h+'</span>. Find '+w+' θ. Give a decimal to 3 d.p. or a fraction.',ans,dp:3,steps:['sin² θ = 1 − cos² θ = 1 − '+y*y+'/'+h*h+' = '+x*x+'/'+h*h+'.','sin θ = '+x+'/'+h+' (positive, θ is acute).',w==='sin'?'sin θ = '+(x/h).toFixed(3)+'.':'tan θ = sin θ ÷ cos θ = '+x+'/'+y+' = '+(x/y).toFixed(3)+'.']}},
+serGPn(){const a=ri(1,5),r=pick([2,3]),n=ri(5,8),s=a*(r**n-1)/(r-1);
+ return{q:'A geometric progression has first term '+a+' and common ratio '+r+'. Find the sum of the first '+n+' terms.',ans:s,dp:0,steps:['S<sub>n</sub> = a(r<sup>n</sup> − 1) ÷ (r − 1).','= '+a+'('+r+'<sup>'+n+'</sup> − 1) ÷ '+(r-1)+' = '+a+' × '+(r**n-1)+' ÷ '+(r-1)+'.','= '+s+'.']}},
+serMix(){const a=ri(2,6),r=ri(2,4),d=a*(r-1),v=a*(r-1)**2;
+ return{q:'An arithmetic progression and a geometric progression both have first term '+a+'. Their second terms are equal. The geometric progression has common ratio '+r+'. Find (third term of the GP) − (third term of the AP).',ans:v,dp:0,
+ steps:['GP second term = '+a*r, 'AP: '+a+' + d = '+a*r+', so d = '+d+'.','GP third term = '+a+' × '+r+'² = '+a*r*r+'. AP third term = '+a+' + 2×'+d+' = '+(a+2*d)+'.','Difference = '+a*r*r+' − '+(a+2*d)+' = '+v+'.'].flat()}},
+binExp(){const n=ri(5,8),k=pick([-3,-2,-1,1,2,3]),a=pick([1,2,3]),c=nCr(n,2)*a**(n-2)*k*k;
+ return{q:'Find the coefficient of x² in the expansion of <span class="m">('+poly([[a,0],[k,1]])+')<sup>'+n+'</sup></span>.',ans:c,dp:0,
+ steps:['The term in x² is <sup>'+n+'</sup>C<sub>2</sub> × '+a+'<sup>'+(n-2)+'</sup> × ('+k+'x)².','= '+nCr(n,2)+' × '+a**(n-2)+' × '+k*k+'x².','Coefficient = '+c+'.']}},
+tanNorm(){const a=ri(1,3),b=ri(-5,5),c=ri(-6,6),p=ri(1,3),m=2*a*p+b,y0=a*p*p+b*p+c,k=y0-m*p;const cur=poly([[a,2],[b,1],[c,0]]);
+ if(m!==0&&Math.random()<.5)return{q:'Find the gradient of the normal to the curve <span class="m">y = '+cur+'</span> at the point where x = '+p+'. Give a decimal to 3 d.p. or a fraction.',ans:-1/m,dp:3,steps:['dy/dx = '+poly([[2*a,1],[b,0]])+'.','At x = '+p+': gradient of tangent = '+m+'.','Gradient of normal = −1 ÷ '+m+' = '+(-1/m).toFixed(3)+'.']};
+ return{q:'Find the y-intercept of the tangent to the curve <span class="m">y = '+cur+'</span> at the point where x = '+p+'.',ans:k,dp:0,steps:['dy/dx = '+poly([[2*a,1],[b,0]])+', so the gradient at x = '+p+' is '+m+'.','y = '+y0+' at x = '+p+'.','Tangent: y − '+y0+' = '+m+'(x − '+p+'), so y = '+m+'x '+sg(y0-m*p)+'.','The y-intercept is '+k+'.']}},
+statPt(){if(Math.random()<.5){const a=ri(1,3),x0=ri(-4,4),b=-2*a*x0,c=ri(-8,8),v=c-a*x0*x0;
+  return{q:'Find the minimum value of <span class="m">y = '+poly([[a,2],[b,1],[c,0]])+'</span>.',ans:v,dp:0,steps:['dy/dx = '+poly([[2*a,1],[b,0]])+' = 0, so x = '+x0+'.','d²y/dx² = '+2*a+' &gt; 0, so this is a minimum.','y = '+a+'('+x0+')² '+sg(b*x0)+' '+sg(c)+' = '+v+'.']}}
+ const {p,q,c2,c1}=cubicSP();const y=q**3+c2*q*q+c1*q;
+ return{q:'The curve <span class="m">y = '+poly([[1,3],[c2,2],[c1,1]])+'</span> has two stationary points. Find the y-coordinate of the minimum point.',ans:y,dp:0,steps:['dy/dx = 3x² '+sg(2*c2)+'x '+sg(c1)+' = 3(x '+sg(-p)+')(x '+sg(-q)+').','Stationary points at x = '+p+' and x = '+q+'. The cubic has a positive leading coefficient, so the larger x is the minimum.','y('+q+') = '+q**3+' '+sg(c2*q*q)+' '+sg(c1*q)+' = '+y+'.']}},
+incDec(){const {p,q,c2,c1}=cubicSP();
+ return{q:'<span class="m">f(x) = '+poly([[1,3],[c2,2],[c1,1]])+'</span> is decreasing for a &lt; x &lt; b. Find the value of b.',ans:q,dp:0,steps:['f′(x) = 3x² '+sg(2*c2)+'x '+sg(c1)+' = 3(x '+sg(-p)+')(x '+sg(-q)+').','f′(x) &lt; 0 between the roots '+p+' and '+q+'.','So b = '+q+'.']}},
+rates(){if(Math.random()<.5){const R=ri(2,8),k=pick([0.1,0.2,0.25,0.5,2]),v=2*Math.PI*R*k;
+  return{q:'The radius of a circle increases at '+k+' cm s<sup>-1</sup>. Find the rate of increase of its area, in cm² s<sup>-1</sup>, when the radius is '+R+' cm. Give 2 decimal places.',ans:v,dp:2,steps:['A = πr², so dA/dr = 2πr = '+2*R+'π at r = '+R+'.','dA/dt = dA/dr × dr/dt = '+2*R+'π × '+k+'.','= '+v.toFixed(2)+' cm² s<sup>-1</sup>.']}}
+ const X=ri(2,6),k=pick([0.1,0.2,0.5,1,2]),v=3*X*X*k;
+ return{q:'The side length of a cube increases at '+k+' cm s<sup>-1</sup>. Find the rate of increase of its volume, in cm³ s<sup>-1</sup>, when the side is '+X+' cm.',ans:v,dp:2,steps:['V = x³, so dV/dx = 3x² = '+3*X*X+' at x = '+X+'.','dV/dt = '+3*X*X+' × '+k+'.','= '+v.toFixed(2)+' cm³ s<sup>-1</sup>.']}},
+areaEnc(){const m=ri(2,6),v=m**3/6;
+ return{q:'Find the area enclosed between the curve <span class="m">y = x('+m+' − x)</span> and the x-axis. Give 3 decimal places.',ans:v,dp:3,steps:['The curve meets the x-axis at x = 0 and x = '+m+'.','Area = ∫ ('+m+'x − x²) dx from 0 to '+m+' = ['+m+'x²/2 − x³/3].','= '+m**3/2+' − '+m**3/3+' = '+v.toFixed(3)+'.']}},
+integCurve(){const A=2*ri(1,4)*pick([1,-1]),B=nz(-6,6),p=ri(1,3),q=ri(-5,8),c=q-(A/2)*p*p-B*p;
+ return{q:'A curve has <span class="m">dy/dx = '+poly([[A,1],[B,0]])+'</span> and passes through the point <span class="m">('+p+', '+q+')</span>. The equation is y = '+(A/2===1?'':A/2===-1?'−':A/2)+'x² '+sg(B)+'x + c. Find c.',ans:c,dp:0,steps:['Integrate: y = '+(A/2===1?'':A/2===-1?'−':A/2)+'x² '+sg(B)+'x + c.','Substitute ('+p+', '+q+'): '+q+' = '+(A/2)*p*p+' '+sg(B*p)+' + c.','c = '+c+'.']}},
+improper(){const n=ri(2,4),k=ri(2,9),a=pick([1,1,2]),v=k*a**(1-n)/(n-1);
+ return{q:'Evaluate <span class="m">∫<sub>'+a+'</sub><sup>∞</sup> '+k+'x<sup>−'+n+'</sup> dx</span>. Give a decimal to 3 d.p. or a fraction.',ans:v,dp:3,steps:['∫ '+k+'x<sup>−'+n+'</sup> dx = '+k+'x<sup>'+(1-n)+'</sup> ÷ ('+(1-n)+') = −'+k+'/'+(n-1)+' x<sup>'+(1-n)+'</sup>.','As x → ∞ this tends to 0.','Value = 0 − (−'+k+'/'+(n-1)+' × '+a+'<sup>'+(1-n)+'</sup>) = '+v.toFixed(3)+'.']}},
+volRev(){if(Math.random()<.5){const k=ri(1,4),a=ri(2,5),v=k*a*a/2;
+  return{q:'The region under <span class="m">y = √('+(k===1?'':k)+'x)</span> from x = 0 to x = '+a+' is rotated through 360° about the x-axis. The volume is kπ. Find k.',ans:v,dp:2,steps:['V = π ∫ y² dx = π ∫ '+(k===1?'':k)+'x dx from 0 to '+a+'.','= π ['+(k===1?'':k)+'x²/2] = π × '+k+'×'+a*a+'/2.','k = '+v+'.']}}
+ const m=ri(1,2),a=ri(1,3),v=a**(2*m+1)/(2*m+1);
+ return{q:'The region under <span class="m">y = x'+(m===1?'':'<sup>'+m+'</sup>')+'</span> from x = 0 to x = '+a+' is rotated through 360° about the x-axis. The volume is kπ. Find k to 3 decimal places.',ans:v,dp:3,steps:['V = π ∫ y² dx = π ∫ x<sup>'+2*m+'</sup> dx from 0 to '+a+'.','= π [x<sup>'+(2*m+1)+'</sup>/'+(2*m+1)+'] = π × '+a**(2*m+1)+'/'+(2*m+1)+'.','k = '+v.toFixed(3)+'.']}},
+mixedCalc(){const p=ri(1,3),c=ri(-6,8),v=c-2*p**3;
+ return{q:'The curve <span class="m">y = x³ − '+3*p*p+'x '+sg(c)+'</span> has a minimum point. Find the y-coordinate of the minimum point.',ans:v,dp:0,steps:['dy/dx = 3x² − '+3*p*p+' = 0, so x = ±'+p+'.','d²y/dx² = 6x is positive at x = '+p+', so the minimum is at x = '+p+'.','y = '+p**3+' − '+3*p**3+' '+sg(c)+' = '+v+'.']}}
+});
+
+/* ---- new generators: Pure 2 & 3 ---- */
+Object.assign(GEN,{
+modIneq(){const a=ri(2,4),b=nz(-5,5),c=ri(3,10),up=(c-b)/a,lo=(-c-b)/a;
+ return{q:'Solve <span class="m">|'+poly([[a,1],[b,0]])+'| &lt; '+c+'</span>. The solution is p &lt; x &lt; q. Find q (decimal or fraction).',ans:up,dp:2,steps:['|expression| &lt; '+c+' means −'+c+' &lt; '+poly([[a,1],[b,0]])+' &lt; '+c+'.',(b>0?'Subtract '+b:'Add '+(-b))+' in every part, then divide by '+a+': '+lo.toFixed(2)+' &lt; x &lt; '+up.toFixed(2)+'.','q = '+up.toFixed(2)+'.']}},
+logIneq(){const a=ri(2,7);let b,v;do{b=ri(20,500);v=Math.log(b)/Math.log(a)}while(Math.abs(v-Math.round(v))<1e-6);const n=Math.floor(v)+1;
+ return{q:'Find the smallest integer x for which <span class="m">'+a+'<sup>x</sup> &gt; '+b+'</span>.',ans:n,dp:0,steps:['Take logs: x ln '+a+' &gt; ln '+b+'.','x &gt; '+Math.log(b).toFixed(4)+' ÷ '+Math.log(a).toFixed(4)+' = '+v.toFixed(3)+'.','The smallest integer is '+n+'.']}},
+logLin(){if(Math.random()<.5){const m=pick([0.2,0.5,0.7,1.2]),c=pick([0.5,1,1.5,2]),A=Math.exp(c);
+  return{q:'y = Ab<sup>x</sup>. A graph of ln y against x is a straight line with gradient '+m+' and intercept '+c+'. Find A to 2 decimal places.',ans:A,dp:2,steps:['ln y = (ln b)x + ln A.','The intercept is ln A = '+c+'.','A = e<sup>'+c+'</sup> = '+A.toFixed(2)+'.']}}
+ const m=ri(2,5),c=pick([0.5,1,1.5,2]),A=Math.exp(c);
+ return{q:'y = ax<sup>n</sup>. A graph of ln y against ln x is a straight line with gradient '+m+' and intercept '+c+'. Find a to 2 decimal places.',ans:A,dp:2,steps:['ln y = n ln x + ln a.','The intercept is ln a = '+c+' (and n = '+m+').','a = e<sup>'+c+'</sup> = '+A.toFixed(2)+'.']}},
+trigDouble(){const [x,y,h]=pick(TRI.slice(0,3));const w=pick(['sin','cos']);const ans=w==='sin'?2*x*y/(h*h):(y*y-x*x)/(h*h);
+ return{q:'θ is acute and <span class="m">sin θ = '+x+'/'+h+'</span>. Find '+w+' 2θ. Give a decimal to 3 d.p. or a fraction.',ans,dp:3,steps:['cos θ = '+y+'/'+h+' (acute).',w==='sin'?'sin 2θ = 2 sin θ cos θ = 2 × '+x+'/'+h+' × '+y+'/'+h+' = '+2*x*y+'/'+h*h+'.':'cos 2θ = cos² θ − sin² θ = '+y*y+'/'+h*h+' − '+x*x+'/'+h*h+' = '+(y*y-x*x)+'/'+h*h+'.','= '+ans.toFixed(3)+'.']}},
+rForm(){const [x,y,h]=pick(TRI.slice(0,3)),s=pick([1,2]),a=x*s,b=y*s,R=h*s,c=ri(-3,4);
+ if(Math.random()<.5)return{q:'<span class="m">'+a+' sin x + '+b+' cos x</span> is written in the form R sin(x + α) with R &gt; 0. Find R.',ans:R,dp:0,steps:['R = √(a² + b²) = √('+a*a+' + '+b*b+').','= √'+R*R+' = '+R+'.']};
+ {const cc=c||1;return{q:'Find the greatest value of <span class="m">'+a+' sin x + '+b+' cos x '+(cc<0?'−':'+')+' '+Math.abs(cc)+'</span>.',ans:R+cc,dp:0,steps:['R = √('+a*a+' + '+b*b+') = '+R+', so '+a+' sin x + '+b+' cos x has greatest value '+R+'.','Greatest value = '+R+' '+(cc<0?'−':'+')+' '+Math.abs(cc)+' = '+(R+cc)+'.']}}},
+implicit(){const k=pick([-2,-1,1,2,3]),p=nz(-3,3),q=nz(-3,3);if(2*q+k*p===0)return GEN.implicit();const N=p*p+q*q+k*p*q,v=-(2*p+k*q)/(2*q+k*p);
+ const kt=k===1?'+ xy':k===-1?'− xy':sg(k)+'xy';
+ return{q:'<span class="m">x² + y² '+kt+' = '+N+'</span>. Find dy/dx at the point <span class="m">('+p+', '+q+')</span>. Give a decimal to 3 d.p. or a fraction.',ans:v,dp:3,steps:['Differentiate: 2x + 2y dy/dx '+(k===1?'+ (y + x dy/dx)':k===-1?'− (y + x dy/dx)':sg(k)+'(y + x dy/dx)')+' = 0.','At ('+p+', '+q+'): '+2*p+' '+sg(k*q)+' + ('+(2*q+k*p)+') dy/dx = 0.','dy/dx = '+(-(2*p+k*q))+' ÷ ('+(2*q+k*p)+') = '+v.toFixed(3)+'.']}},
+param(){const a=ri(1,4),b=ri(1,5),p=ri(1,3),v=(3*a*p*p-b)/(2*p);
+ return{q:'A curve has parametric equations <span class="m">x = t², y = '+a+'t³ − '+b+'t</span>. Find dy/dx when t = '+p+'. Give a decimal to 3 d.p. or a fraction.',ans:v,dp:3,steps:['dx/dt = 2t and dy/dt = '+3*a+'t² − '+b+'.','dy/dx = ('+3*a+'t² − '+b+') ÷ 2t.','At t = '+p+': ('+3*a*p*p+' − '+b+') ÷ '+2*p+' = '+v.toFixed(3)+'.']}},
+prodQuot(){if(Math.random()<.5){const n=pick([2,3]),k=pick([-1,1,2]),v=Math.exp(k)*(n+k);
+  return{q:'<span class="m">y = x<sup>'+n+'</sup>e<sup>'+(k===1?'':k===-1?'−':k)+'x</sup></span>. Find dy/dx when x = 1, to 3 decimal places.',ans:v,dp:3,steps:['Product rule: dy/dx = '+n+'x<sup>'+(n-1)+'</sup>e<sup>'+k+'x</sup> + '+k+'x<sup>'+n+'</sup>e<sup>'+k+'x</sup>.','At x = 1: e<sup>'+k+'</sup>('+n+' '+sg(k)+') = '+Math.exp(k).toFixed(4)+' × '+(n+k)+'.','= '+v.toFixed(3)+'.']}}
+ const a=ri(1,5),p=ri(1,4),v=a/((p+a)**2);
+ return{q:'<span class="m">y = x/(x + '+a+')</span>. Find dy/dx when x = '+p+'. Give a decimal to 3 d.p. or a fraction.',ans:v,dp:3,steps:['Quotient rule: dy/dx = [(x + '+a+')(1) − x(1)] ÷ (x + '+a+')² = '+a+'/(x + '+a+')².','At x = '+p+': '+a+'/'+(p+a)**2+'.','= '+v.toFixed(3)+'.']}},
+trigInt(){const k=pick([2,3,4,6]),A=ri(1,6);if(Math.random()<.5)return{q:'Evaluate <span class="m">∫<sub>0</sub><sup>π/'+2*k+'</sup> '+A+' cos '+k+'x dx</span>. Give a decimal to 3 d.p. or a fraction.',ans:A/k,dp:3,steps:['∫ '+A+' cos '+k+'x dx = '+A+'/'+k+' sin '+k+'x.','At π/'+2*k+': sin(π/2) = 1. At 0: 0.','Value = '+A+'/'+k+' = '+(A/k).toFixed(3)+'.']};
+ return{q:'Evaluate <span class="m">∫<sub>0</sub><sup>π/'+k+'</sup> '+A+' sin '+k+'x dx</span>. Give a decimal to 3 d.p. or a fraction.',ans:2*A/k,dp:3,steps:['∫ '+A+' sin '+k+'x dx = −'+A+'/'+k+' cos '+k+'x.','At π/'+k+': −'+A+'/'+k+' × cos π = '+A+'/'+k+'. At 0: −'+A+'/'+k+'.','Value = '+A+'/'+k+' + '+A+'/'+k+' = '+(2*A/k).toFixed(3)+'.']}},
+partsGen(){const k=ri(1,3),v=Math.exp(k)/k-Math.exp(k)/(k*k)+1/(k*k);
+ return{q:'Evaluate <span class="m">∫<sub>0</sub><sup>1</sup> x e<sup>'+(k===1?'':k)+'x</sup> dx</span> to 3 decimal places.',ans:v,dp:3,steps:['By parts: u = x, dv/dx = e<sup>'+k+'x</sup>, so v = e<sup>'+k+'x</sup>/'+k+'.','∫ x e<sup>'+k+'x</sup> dx = x e<sup>'+k+'x</sup>/'+k+' − e<sup>'+k+'x</sup>/'+k*k+'.','Limits 0 to 1: e<sup>'+k+'</sup>/'+k+' − e<sup>'+k+'</sup>/'+k*k+' + 1/'+k*k+' = '+v.toFixed(3)+'.']}},
+subst(){const n=pick([2,3]),a=ri(1,3),p=ri(1,2),v=((p*p+a)**(n+1)-a**(n+1))/(n+1);
+ return{q:'Use the substitution u = x² + '+a+' to evaluate <span class="m">∫<sub>0</sub><sup>'+p+'</sup> 2x(x² + '+a+')<sup>'+n+'</sup> dx</span>. Give a decimal to 3 d.p. or a fraction.',ans:v,dp:3,steps:['du = 2x dx. Limits: x = 0 gives u = '+a+'; x = '+p+' gives u = '+(p*p+a)+'.','∫ u<sup>'+n+'</sup> du = u<sup>'+(n+1)+'</sup>/'+(n+1)+'.','('+(p*p+a)**(n+1)+' − '+a**(n+1)+')/'+(n+1)+' = '+v.toFixed(3)+'.']}},
+pfCoef(){let A,B,a,b;do{A=nz(-5,5);B=nz(-5,5);a=ri(1,4);b=ri(1,5)}while(a===b||A+B===0);const N=A+B,M=A*b+B*a,w=pick(['A','B']);
+ const ans=w==='A'?A:B;
+ return{q:'<span class="m">'+F(poly([[N,1],[M,0]]),'(x + '+a+')(x + '+b+')')+' = '+F('A','x + '+a)+' + '+F('B','x + '+b)+'</span>. Find the value of '+w+'.',ans,dp:0,
+ steps:['Multiply through: '+poly([[N,1],[M,0]])+' = A(x + '+b+') + B(x + '+a+').','Put x = '+(-a)+': '+(-N*a+M)+' = A('+(b-a)+'), so A = '+A+'.','Put x = '+(-b)+': '+(-N*b+M)+' = B('+(a-b)+'), so B = '+B+'.']}},
+pfInt(){let A,B,a,b;do{A=nz(-4,4);B=nz(-4,4);a=ri(1,3);b=ri(1,4)}while(a===b);const N=A+B,M=A*b+B*a,v=A*Math.log((1+a)/a)+B*Math.log((1+b)/b);
+ return{q:'Evaluate <span class="m">∫<sub>0</sub><sup>1</sup> '+F(poly([[N,1],[M,0]]),'(x + '+a+')(x + '+b+')')+' dx</span> to 3 decimal places.',ans:v,dp:3,
+ steps:['Partial fractions: '+A+'/(x + '+a+') '+sg(B)+'/(x + '+b+').','Integral = '+A+' ln(x + '+a+') '+sg(B)+' ln(x + '+b+').','= '+A+' ln('+(1+a)+'/'+a+') '+sg(B)+' ln('+(1+b)+'/'+b+') = '+v.toFixed(3)+'.']}},
+deSep(){const k=ri(1,2),A=ri(1,4),t=ri(1,2),v=A*Math.exp(k*t*t/2);
+ return{q:'<span class="m">dy/dx = '+(k===1?'':k)+'xy</span> and y = '+A+' when x = 0. Find y when x = '+t+', to 2 decimal places.',ans:v,dp:2,steps:['Separate: ∫ 1/y dy = ∫ '+(k===1?'':k)+'x dx, so ln y = '+k+'x²/2 + c.','y = Ae<sup>'+k+'x²/2</sup> and A = '+A+'.','At x = '+t+': y = '+A+'e<sup>'+k*t*t/2+'</sup> = '+v.toFixed(2)+'.']}},
+deModel(){const T0=ri(2,8),f=pick([0.5,0.6,0.7,0.8,0.9]),k=-Math.log(f)/T0;
+ return{q:'The mass M of a substance decreases at a rate proportional to M, so dM/dt = −kM. After '+T0+' years the mass is '+f+' of its initial mass. Find k to 4 decimal places.',ans:k,dp:4,steps:['M = M₀e<sup>−kt</sup>.','At t = '+T0+': e<sup>−'+T0+'k</sup> = '+f+'.','k = −ln '+f+' ÷ '+T0+' = '+k.toFixed(4)+'.']}},
+iterCalc(){const kk=ri(1,3),c=ri(2,9),x=Math.log(c/kk)/kk;
+ return{q:'Find the x-coordinate of the stationary point of <span class="m">y = e<sup>'+(kk===1?'':kk)+'x</sup> − '+c+'x</span>. Give 3 decimal places.',ans:x,dp:3,steps:['dy/dx = '+(kk===1?'':kk)+'e<sup>'+(kk===1?'':kk)+'x</sup> − '+c+' = 0.','e<sup>'+(kk===1?'':kk)+'x</sup> = '+c+'/'+kk+'.','x = ln('+c+'/'+kk+')/'+kk+' = '+x.toFixed(3)+'.']}},
+iterRad(){const a=pick([1,1.5,2]),x1=1,x2=a+Math.cos(x1),x3=a+Math.cos(x2);
+ return{q:'<span class="m">x<sub>n+1</sub> = '+a+' + cos x<sub>n</sub></span> with <span class="m">x<sub>1</sub> = 1</span> (radians). Find x<sub>3</sub> to 3 decimal places.',ans:x3,dp:3,steps:['x₂ = '+a+' + cos 1 = '+x2.toFixed(4)+'.','x₃ = '+a+' + cos('+x2.toFixed(4)+') = '+x3.toFixed(4)+'.','To 3 d.p., x₃ = '+x3.toFixed(3)+'.']}},
+binomAny(){const N=[[-1,'−1'],[-2,'−2'],[-3,'−3'],[0.5,'1/2'],[-0.5,'−1/2'],[1.5,'3/2']],[n,nl]=pick(N),k=pick([-2,-1,1,2,3]),r=pick([2,3]);
+ const c=r===2?n*(n-1)/2*k*k:n*(n-1)*(n-2)/6*k**3;
+ return{q:'Find the coefficient of x<sup>'+r+'</sup> in the expansion of <span class="m">('+poly([[1,0],[k,1]])+')<sup>'+nl+'</sup></span>. Give a decimal to 4 d.p. or a fraction.',ans:c,dp:4,steps:['Coefficient of x<sup>'+r+'</sup> in (1 + y)<sup>n</sup> is '+(r===2?'n(n − 1)/2':'n(n − 1)(n − 2)/6')+' with y = '+k+'x.','= '+(r===2?n*(n-1)/2:n*(n-1)*(n-2)/6).toFixed(4)+' × ('+k+')<sup>'+r+'</sup>.','= '+c.toFixed(4)+'.']}},
+pfBin(){const A=nz(-4,4),B=nz(-4,4),k=pick([2,3]),N0=A+B,N1=A*k-B,c=A+B*k*k;
+ return{q:'<span class="m">f(x) = '+F(poly([[N1,1],[N0,0]]),'(1 − x)(1 + '+k+'x)')+'</span>. Find the coefficient of x² in the series expansion of f(x), for small x.',ans:c,dp:0,
+ steps:['Write f(x) = A/(1 − x) + B/(1 + '+k+'x). Then '+poly([[N1,1],[N0,0]])+' = A(1 + '+k+'x) + B(1 − x).','Put x = 1: '+(N0+N1)+' = A × '+(1+k)+', so A = '+A+'. Put x = −1/'+k+': B = '+B+'.','Coefficient of x² = A + Bk² = '+A+' + '+B+' × '+k*k+' = '+c+'.']}},
+vecDist(){const t=pick([[2,3,6,7],[1,2,2,3],[2,6,9,11],[4,4,7,9],[1,4,8,9]]),A=[ri(-3,4),ri(-3,4),ri(-3,4)],s=[pick([-1,1]),pick([-1,1]),pick([-1,1])],B=[A[0]+s[0]*t[0],A[1]+s[1]*t[1],A[2]+s[2]*t[2]],v=x=>'('+x.join(', ')+')';
+ return{q:'Find the distance between the points <span class="m">A'+v(A)+'</span> and <span class="m">B'+v(B)+'</span>.',ans:t[3],dp:0,steps:['AB = ('+(B[0]-A[0])+', '+(B[1]-A[1])+', '+(B[2]-A[2])+').','|AB| = √('+t[0]**2+' + '+t[1]**2+' + '+t[2]**2+') = √'+t[3]**2+'.','= '+t[3]+'.']}},
+cxQuad(){const p=nz(-5,5),q=ri(1,5),c=p*p+q*q;
+ return{q:'Solve <span class="m">z² '+sg(2*p)+'z '+sg(c)+' = 0</span>. Find the imaginary part of the root with positive imaginary part.',ans:q,dp:0,steps:['z = [−'+(2*p)+' ± √('+4*p*p+' − '+4*c+')] ÷ 2 = [−'+(2*p)+' ± √(−'+4*q*q+')] ÷ 2.','√(−'+4*q*q+') = '+2*q+'i.','z = '+(-p)+' ± '+q+'i, so the imaginary part is '+q+'.']}},
+cxLocus(){const [x,y,h]=pick(TRI.slice(0,3)),a=x*pick([-1,1]),b=y*pick([-1,1]),r=ri(1,4);
+ return{q:'The complex number z satisfies <span class="m">|z − ('+cxs(a,b)+')| = '+r+'</span>. Find the greatest possible value of |z|.',ans:h+r,dp:0,steps:['The locus is a circle with centre '+cxs(a,b)+' and radius '+r+'.','Distance from the origin to the centre = √('+x*x+' + '+y*y+') = '+h+'.','Greatest |z| = '+h+' + '+r+' = '+(h+r)+'.']}}
+});
+
+/* ---- new generators: Mechanics ---- */
+Object.assign(GEN,{
+mechVert(){const k=Math.random();
+ if(k<.34){const u=pick([10,15,20,25,30]),h=u*u/20;return{q:'A ball is thrown vertically upwards at '+u+' m s<sup>-1</sup>. Find the greatest height above the point of projection, in m. Use g = 10.',ans:h,dp:2,unit:' m',steps:['At the top v = 0. Use v² = u² + 2as with a = −10.','0 = '+u*u+' − 20s, so s = '+u*u+'/20.','s = '+h.toFixed(2)+' m.']}}
+ if(k<.67){const h=pick([5,20,45,80,125]),t=Math.sqrt(h/5);return{q:'A stone is dropped from rest from a height of '+h+' m. Find the time it takes to reach the ground, in seconds. Use g = 10.',ans:t,dp:3,unit:' s',steps:['s = ut + ½at² with u = 0, a = 10, s = '+h+'.',h+' = 5t², so t² = '+h/5+'.','t = '+t.toFixed(3)+' s.']}}
+ const u=pick([10,15,20,25,30,40]);return{q:'A ball is thrown vertically upwards at '+u+' m s<sup>-1</sup>. Find the time taken to reach its greatest height, in seconds. Use g = 10.',ans:u/10,dp:2,unit:' s',steps:['At the top v = 0. Use v = u + at with a = −10.','0 = '+u+' − 10t.','t = '+u/10+' s.']}},
+mechRes(){const [a,b,c]=pick(TRI.slice(0,3)),m=ri(1,4),W=10*m,P=W*c/a,Q=W*b/a,w=pick(['P','Q']);
+ return{q:'A particle of mass '+m+' kg is in equilibrium under its weight, a force P N acting at an angle α above the horizontal (where tan α = '+a+'/'+b+'), and a horizontal force Q N in the opposite horizontal direction. Find '+w+'. Give 2 decimal places if needed.',ans:w==='P'?P:Q,dp:2,unit:' N',steps:['sin α = '+a+'/'+c+' and cos α = '+b+'/'+c+'. W = '+W+' N.','Vertical: P sin α = W, so P = '+W+' × '+c+'/'+a+' = '+P.toFixed(2)+'.','Horizontal: Q = P cos α = '+P.toFixed(2)+' × '+b+'/'+c+' = '+Q.toFixed(2)+'.']}},
+mechFricH(){const m=ri(2,8),mu=pick([0.2,0.25,0.3,0.4]);
+ if(Math.random()<.5){const a=ri(1,4),P=mu*m*10+m*a;return{q:'A block of mass '+m+' kg is pushed along rough horizontal ground by a horizontal force of '+P+' N. The coefficient of friction is '+mu+'. Find the acceleration, in m s<sup>-2</sup>.',ans:a,dp:2,unit:' m s<sup>-2</sup>',steps:['R = '+m+' × 10 = '+m*10+' N, so F = '+mu+' × '+m*10+' = '+mu*m*10+' N.','Resultant = '+P+' − '+mu*m*10+' = '+m*a+' N.','a = '+m*a+' ÷ '+m+' = '+a+'.']}}
+ return{q:'A block of mass '+m+' kg rests on rough horizontal ground. The coefficient of friction is '+mu+'. Find the smallest horizontal force, in N, that will make it move.',ans:mu*m*10,dp:2,unit:' N',steps:['R = '+m+' × 10 = '+m*10+' N.','Limiting friction F = μR = '+mu+' × '+m*10+'.','F = '+mu*m*10+' N.']}},
+mechFricInc(){const [s,c]=pick([[0.6,0.8],[0.8,0.6]]),mu=pick([0.1,0.2,0.25,0.3]),a=10*(s-mu*c);
+ if(a<=0)return GEN.mechFricInc();
+ return{q:'A particle is released from rest on a rough slope inclined at an angle θ to the horizontal, where sin θ = '+s+' and cos θ = '+c+'. The coefficient of friction is '+mu+'. Find the acceleration down the slope, in m s<sup>-2</sup>. Give 2 decimal places.',ans:a,dp:2,unit:' m s<sup>-2</sup>',steps:['Perpendicular: R = mg cos θ = '+10*c+'m.','Friction = '+mu+' × '+10*c+'m = '+(mu*10*c).toFixed(2)+'m.','Along the slope: ma = '+10*s+'m − '+(mu*10*c).toFixed(2)+'m, so a = '+a.toFixed(2)+'.']}},
+mechConn(){const m1=ri(2,6),m2=ri(2,6),P=ri(10,40);if(Math.random()<.5){const T=m2*P/(m1+m2);
+  return{q:'A particle of mass '+m1+' kg is pulled along a smooth horizontal surface by a force of '+P+' N. It is joined by a light string to a particle of mass '+m2+' kg behind it. Find the tension in the string, in N. Give 2 decimal places.',ans:T,dp:2,unit:' N',steps:['Whole system: '+P+' = '+(m1+m2)+'a, so a = '+(P/(m1+m2)).toFixed(3)+'.','Particle '+m2+' kg: T = '+m2+' × a.','T = '+T.toFixed(2)+' N.']}}
+ const a=P/(m1+m2);return{q:'A particle of mass '+m1+' kg is pulled along a smooth horizontal surface by a force of '+P+' N. It is joined by a light string to a particle of mass '+m2+' kg behind it. Find the acceleration of the particles, in m s<sup>-2</sup>. Give 3 decimal places.',ans:a,dp:3,unit:' m s<sup>-2</sup>',steps:['Treat both as one system of mass '+(m1+m2)+' kg.',P+' = '+(m1+m2)+'a.','a = '+a.toFixed(3)+'.']}},
+mechConnV(){const m1=ri(10,40),m2=ri(10,40),a=pick([0.5,1,1.5,2,2.5]);
+ if(Math.random()<.5){const T=(m1+m2)*(10+a);return{q:'A rope lifts two crates of mass '+m1+' kg and '+m2+' kg (one hanging below the other) upwards with acceleration '+a+' m s<sup>-2</sup>. Find the tension in the rope.',ans:T,dp:1,unit:' N',steps:['The rope supports both crates: T − '+(m1+m2)*10+' = '+(m1+m2)+' × '+a+'.','T = '+(m1+m2)*10+' + '+(m1+m2)*a+'.','T = '+T+' N.']}}
+ const T=m2*(10+a);return{q:'A rope lifts two crates of mass '+m1+' kg and '+m2+' kg upwards with acceleration '+a+' m s<sup>-2</sup>. The '+m2+' kg crate hangs below the '+m1+' kg crate by a light cable. Find the tension in the cable, in N.',ans:T,dp:1,unit:' N',steps:['The cable supports only the lower crate.','T − '+m2*10+' = '+m2+' × '+a+'.','T = '+T+' N.']}},
+mechPulley(){const M=ri(3,9),m=ri(1,M-1),a=(M-m)*10/(M+m),T=2*M*m*10/(M+m);
+ if(Math.random()<.5)return{q:'Particles of mass '+M+' kg and '+m+' kg hang at the ends of a light inextensible string passing over a smooth pulley. Find the acceleration, in m s<sup>-2</sup>, to 2 d.p.',ans:a,dp:2,unit:' m s<sup>-2</sup>',steps:[M+'g − T = '+M+'a and T − '+m+'g = '+m+'a.','Add: ('+M+' − '+m+') × 10 = ('+M+' + '+m+')a.','a = '+a.toFixed(2)+'.']};
+ return{q:'Particles of mass '+M+' kg and '+m+' kg hang at the ends of a light inextensible string passing over a smooth pulley. Find the tension in the string, in N, to 2 d.p.',ans:T,dp:2,unit:' N',steps:['a = ('+M+' − '+m+') × 10 ÷ '+(M+m)+' = '+a.toFixed(3)+'.','T − '+m*10+' = '+m+' × '+a.toFixed(3)+'.','T = '+T.toFixed(2)+' N.']}},
+mechPulleyE(){const M=ri(3,9),m=ri(1,M-1),a=(M-m)*10/(M+m),h=pick([0.5,1,1.5,2]),v=Math.sqrt(2*a*h);
+ return{q:'Particles of mass '+M+' kg and '+m+' kg hang over a smooth pulley and are released from rest. Find the speed of the '+M+' kg particle after it has descended '+h+' m, in m s<sup>-1</sup>, to 2 d.p.',ans:v,dp:2,unit:' m s<sup>-1</sup>',steps:['a = ('+M+' − '+m+') × 10 ÷ '+(M+m)+' = '+a.toFixed(3)+'.','v² = 0 + 2 × '+a.toFixed(3)+' × '+h+' = '+(2*a*h).toFixed(3)+'.','v = '+v.toFixed(2)+'.']}},
+mechCalc(){const a=ri(1,4),b=ri(1,4),T0=ri(2,4);
+ if(Math.random()<.5){const v=a*T0**3+b*T0**2;return{q:'A particle moves in a straight line with velocity <span class="m">v = '+3*a+'t² + '+2*b+'t</span> m s<sup>-1</sup>. Find its displacement from t = 0 to t = '+T0+', in m.',ans:v,dp:0,unit:' m',steps:['s = ∫ v dt = '+a+'t³ + '+b+'t².','At t = '+T0+': '+a+' × '+T0**3+' + '+b+' × '+T0**2+'.','s = '+v+' m.']}}
+ const v=6*a*T0+2*b;return{q:'A particle moves in a straight line with velocity <span class="m">v = '+3*a+'t² + '+2*b+'t</span> m s<sup>-1</sup>. Find its acceleration when t = '+T0+', in m s<sup>-2</sup>.',ans:v,dp:0,unit:' m s<sup>-2</sup>',steps:['a = dv/dt = '+6*a+'t + '+2*b+'.','At t = '+T0+': '+6*a*T0+' + '+2*b+'.','a = '+v+' m s<sup>-2</sup>.']}},
+mechMom2(){const m1=ri(2,6),u1=ri(6,12),v1=ri(1,u1-3),m2=ri(2,8),v=m1*(u1-v1)/m2;
+ return{q:'A particle A of mass '+m1+' kg moving at '+u1+' m s<sup>-1</sup> collides with a stationary particle B of mass '+m2+' kg. After the collision A moves in the same direction at '+v1+' m s<sup>-1</sup>. Find the speed of B after the collision, in m s<sup>-1</sup>, to 2 d.p.',ans:v,dp:2,unit:' m s<sup>-1</sup>',steps:['Conservation of momentum: '+m1+' × '+u1+' = '+m1+' × '+v1+' + '+m2+' × v.','v = '+m1*(u1-v1)+' ÷ '+m2+'.','v = '+v.toFixed(2)+'.']}},
+mechColFric(){const m1=ri(2,6),u1=ri(4,10),m2=ri(2,8),mu=pick([0.2,0.25,0.5]),v=m1*u1/(m1+m2),s=v*v/(2*mu*10);
+ return{q:'A particle of mass '+m1+' kg moving at '+u1+' m s<sup>-1</sup> collides with and joins a stationary particle of mass '+m2+' kg on a rough horizontal surface. The coefficient of friction is '+mu+'. Find the distance the combined particle travels before stopping, in m, to 3 d.p.',ans:s,dp:3,unit:' m',steps:['Momentum: '+m1+' × '+u1+' = '+(m1+m2)+'v, so v = '+v.toFixed(3)+'.','Deceleration = μg = '+mu*10+' m s<sup>-2</sup>.','s = v² ÷ (2 × '+mu*10+') = '+s.toFixed(3)+' m.']}},
+mechSlide(){const h=ri(2,12),v=Math.sqrt(20*h);
+ return{q:'A particle slides from rest down a smooth slope from a point '+h+' m above the bottom. Find its speed at the bottom, in m s<sup>-1</sup>, to 3 d.p. Use g = 10.',ans:v,dp:3,unit:' m s<sup>-1</sup>',steps:['Energy: mgh = ½mv².','v² = 2 × 10 × '+h+' = '+20*h+'.','v = '+v.toFixed(3)+'.']}},
+mechPowerAcc(){const P=ri(20,60),v=ri(10,25),R=ri(5,20)*100,m=ri(5,15)*100,a=(P*1000/v-R)/m;if(a<=0)return GEN.mechPowerAcc();
+ return{q:'A car of mass '+m+' kg travels at '+v+' m s<sup>-1</sup> with the engine working at '+P+' kW. The resistance to motion is '+R+' N. Find the acceleration, in m s<sup>-2</sup>, to 3 d.p.',ans:a,dp:3,unit:' m s<sup>-2</sup>',steps:['Driving force F = P/v = '+P*1000+' ÷ '+v+' = '+(P*1000/v).toFixed(1)+' N.','F − R = ma: '+(P*1000/v).toFixed(1)+' − '+R+' = '+m+'a.','a = '+a.toFixed(3)+'.']}},
+mechPowerConn(){const P=ri(25,50),v=ri(10,20),m1=ri(8,12)*100,m2=ri(3,6)*100,R1=ri(4,9)*100,R2=ri(1,3)*100,F=P*1000/v,a=(F-R1-R2)/(m1+m2);if(a<=0)return GEN.mechPowerConn();const T=m2*a+R2;
+ return{q:'A car of mass '+m1+' kg tows a trailer of mass '+m2+' kg. The engine works at '+P+' kW and they travel at '+v+' m s<sup>-1</sup>. Resistances are '+R1+' N on the car and '+R2+' N on the trailer. Find the tension in the tow bar, in N, to 1 d.p.',ans:T,dp:1,unit:' N',steps:['F = '+P*1000+' ÷ '+v+' = '+F.toFixed(1)+' N.','Whole system: '+F.toFixed(1)+' − '+(R1+R2)+' = '+(m1+m2)+'a, so a = '+a.toFixed(4)+'.','Trailer: T − '+R2+' = '+m2+' × '+a.toFixed(4)+', so T = '+T.toFixed(1)+' N.']}}
+});
+
+/* ---- new generators: Statistics 1 ---- */
+const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd','th','th','th','th','th','th'][n%10]);
+const NA=[[100,.2,20,4],[100,.5,50,5],[64,.5,32,4],[36,.5,18,3],[400,.5,200,10],[225,.2,45,6],[400,.2,80,8],[100,.8,80,4]];
+Object.assign(GEN,{
+statCF(){const f=[ri(4,20),ri(4,20),ri(4,20),ri(4,20)],n=f.reduce((a,b)=>a+b,0),h=n/2;let cum=0,i=0;while(cum+f[i]<h)cum+=f[i++];
+ const est=i*10+10*(h-cum)/f[i];
+ return{q:'The table shows the class frequencies for the classes 0–10, 10–20, 20–30, 30–40: '+f.join(', ')+'. Estimate the median by linear interpolation, to 2 decimal places.',ans:est,dp:2,steps:['n = '+n+', so the median is the '+h+'th value.','Cumulative frequencies before the median class: '+cum+'. The median class is '+i*10+'–'+(i*10+10)+'.',i*10+' + 10 × ('+h+' − '+cum+')/'+f[i]+' = '+est.toFixed(2)+'.']}},
+statHist(){const w=pick([5,10,20,25]),d=ri(2,12)/2;
+ if(Math.random()<.5)return{q:'A histogram has a bar of width '+w+' and frequency density '+d+'. Find the frequency of the class.',ans:w*d,dp:2,steps:['Frequency = frequency density × class width.','= '+d+' × '+w+' = '+w*d+'.']};
+ const f=w*d;return{q:'A class has width '+w+' and frequency '+f+'. Find the frequency density.',ans:d,dp:2,steps:['Frequency density = frequency ÷ class width.','= '+f+' ÷ '+w+' = '+d+'.']}},
+statBox(){const n=pick([7,11,15]),v=[];while(v.length<n){const x=ri(2,60);if(!v.includes(x))v.push(x)}v.sort((a,b)=>a-b);const iq1=(n+1)/4-1,iq3=3*(n+1)/4-1,q1=v[iq1],q3=v[iq3];
+ return{q:'The ordered data are: '+v.join(', ')+'. Find the interquartile range.',ans:q3-q1,dp:0,steps:['n = '+n+'. Q₁ is the '+ord(iq1+1)+' value = '+q1+'.','Q₃ is the '+ord(iq3+1)+' value = '+q3+'.','IQR = '+q3+' − '+q1+' = '+(q3-q1)+'.']}},
+statCode(){const n=ri(8,12),c=ri(40,60),d=Array.from({length:n},()=>ri(-4,9)),S=d.reduce((a,b)=>a+b,0),Q=d.reduce((a,b)=>a+b*b,0),mean=c+S/n,sd=Math.sqrt(Q/n-(S/n)**2);
+ if(Math.random()<.5)return{q:'For '+n+' values of x, Σ(x − '+c+') = '+S+'. Find the mean of x, to 2 decimal places.',ans:mean,dp:2,steps:['Mean of (x − '+c+') = '+S+'/'+n+' = '+(S/n).toFixed(3)+'.','Mean of x = '+c+' + '+(S/n).toFixed(3)+'.','= '+mean.toFixed(2)+'.']};
+ return{q:'For '+n+' values of x, Σ(x − '+c+') = '+S+' and Σ(x − '+c+')² = '+Q+'. Find the standard deviation of x, to 3 decimal places.',ans:sd,dp:3,steps:['Variance of (x − '+c+') = '+Q+'/'+n+' − ('+S+'/'+n+')² = '+(Q/n-(S/n)**2).toFixed(4)+'.','The standard deviation of x is the same as that of (x − '+c+').','SD = '+sd.toFixed(3)+'.']}},
+statBag(){const r=ri(3,8),b=ri(3,8),n=r+b,w=pick(['same','different','red']);
+ const P=w==='same'?(r*(r-1)+b*(b-1))/(n*(n-1)):w==='different'?2*r*b/(n*(n-1)):r*(r-1)/(n*(n-1));
+ const txt=w==='same'?'both the same colour':w==='different'?'different colours':'both red';
+ return{q:'A bag contains '+r+' red and '+b+' blue counters. Two counters are taken at random without replacement. Find the probability that they are '+txt+'. Give 3 decimal places or a fraction.',ans:P,dp:3,steps:[w==='same'?'P(RR) + P(BB) = '+r+'/'+n+' × '+(r-1)+'/'+(n-1)+' + '+b+'/'+n+' × '+(b-1)+'/'+(n-1)+'.':w==='different'?'P(RB) + P(BR) = 2 × '+r+'/'+n+' × '+b+'/'+(n-1)+'.':'P(RR) = '+r+'/'+n+' × '+(r-1)+'/'+(n-1)+'.','= '+P.toFixed(3)+'.']}},
+statWords(){const W=['BANANA','LETTER','TOMATO','PEPPER','BALLOON','SUCCESS','COMMITTEE','STATISTICS'],fact=k=>k<2?1:k*fact(k-1);
+ if(Math.random()<.7){const w=pick(W),cnt={};for(const ch of w)cnt[ch]=(cnt[ch]||0)+1;let den=1;const parts=[];for(const k in cnt)if(cnt[k]>1){den*=fact(cnt[k]);parts.push(cnt[k]+'!')}
+  const v=fact(w.length)/den;return{q:'How many different arrangements are there of the letters of the word '+w+'?',ans:v,dp:0,steps:[w.length+' letters. Repeated letters: '+parts.join(' and ')+'.',w.length+'! ÷ ('+parts.join(' × ')+') = '+fact(w.length)+' ÷ '+den+'.','= '+v+'.']}}
+ const n=ri(5,8);return{q:n+' people stand in a line. In how many ways can they stand if two particular people, A and B, must be next to each other?',ans:2*fact(n-1),dp:0,steps:['Treat A and B as one block: '+(n-1)+' objects can be arranged in '+(n-1)+'! ways.','A and B can swap inside the block: × 2.','2 × '+fact(n-1)+' = '+2*fact(n-1)+'.']}},
+statGroups(){const a=ri(4,7),b=ri(3,6),k=ri(3,4),j=ri(1,Math.min(k-1,a));if(k-j>b)return GEN.statGroups();
+ if(Math.random()<.6){const v=nCr(a,j)*nCr(b,k-j);return{q:'A team of '+k+' is chosen from '+a+' men and '+b+' women. How many teams contain exactly '+j+' man'+(j>1?' (men)':'')+'?',ans:v,dp:0,steps:['Choose '+j+' from the '+a+' men: <sup>'+a+'</sup>C<sub>'+j+'</sub> = '+nCr(a,j)+'.','Choose '+(k-j)+' from the '+b+' women: <sup>'+b+'</sup>C<sub>'+(k-j)+'</sub> = '+nCr(b,k-j)+'.','Multiply: '+v+'.']}}
+ const v=nCr(a+b,k)-nCr(a,k);return{q:'A team of '+k+' is chosen from '+a+' men and '+b+' women. How many teams contain at least one woman?',ans:v,dp:0,steps:['All teams: <sup>'+(a+b)+'</sup>C<sub>'+k+'</sub> = '+nCr(a+b,k)+'.','Teams with no women (all men): <sup>'+a+'</sup>C<sub>'+k+'</sub> = '+nCr(a,k)+'.','At least one woman = '+v+'.']}},
+statBinomAtLeast(){const n=ri(4,8),p=pick([0.1,0.2,0.3,0.4,0.5]),q=1-p,v=1-q**n-n*p*q**(n-1);
+ return{q:'X ~ B('+n+', '+p+'). Find P(X ≥ 2) to 4 decimal places.',ans:v,dp:4,steps:['P(X ≥ 2) = 1 − P(X = 0) − P(X = 1).','P(0) = '+q.toFixed(1)+'<sup>'+n+'</sup> = '+(q**n).toFixed(4)+'. P(1) = '+n+' × '+p+' × '+q.toFixed(1)+'<sup>'+(n-1)+'</sup> = '+(n*p*q**(n-1)).toFixed(4)+'.','Answer = '+v.toFixed(4)+'.']}},
+statGeo(){const p=pick([0.2,0.25,0.4,0.5]),q=1-p,r=ri(2,6),w=pick(['eq','gt','mean']);
+ if(w==='eq'){const v=q**(r-1)*p;return{q:'Independent trials each have probability of success '+p+'. Find the probability that the first success occurs on trial '+r+'. Give 4 decimal places.',ans:v,dp:4,steps:[(r-1)+' failures then a success.',q+'<sup>'+(r-1)+'</sup> × '+p+' = '+v.toFixed(4)+'.']}}
+ if(w==='gt'){const v=q**r;return{q:'Independent trials each have probability of success '+p+'. Find the probability that more than '+r+' trials are needed for the first success. Give 4 decimal places.',ans:v,dp:4,steps:['More than '+r+' trials means the first '+r+' all fail.',q+'<sup>'+r+'</sup> = '+v.toFixed(4)+'.']}}
+ return{q:'Independent trials each have probability of success '+p+'. Find the expected number of trials needed for the first success.',ans:1/p,dp:2,steps:['E(X) = 1/p = 1/'+p+' = '+(1/p).toFixed(2)+'.']}},
+statBG(){const p=pick([0.2,0.25,0.3,0.4]),q=1-p;if(Math.random()<.5){const r=ri(2,5),v=q**(r-1)*p;
+  return{q:'A player scores with probability '+p+' on each shot, independently. Find the probability that the first score is on shot '+r+'. Give 4 decimal places.',ans:v,dp:4,steps:['Geometric: '+(r-1)+' misses then a score.',q.toFixed(2)+'<sup>'+(r-1)+'</sup> × '+p+' = '+v.toFixed(4)+'.']}}
+ const n=ri(4,6),v=nCr(n,2)*p*p*q**(n-2);return{q:'A player scores with probability '+p+' on each shot, independently. Find the probability of exactly 2 scores in '+n+' shots. Give 4 decimal places.',ans:v,dp:4,steps:['Binomial B('+n+', '+p+'): <sup>'+n+'</sup>C<sub>2</sub> = '+nCr(n,2)+'.',nCr(n,2)+' × '+p+'² × '+q.toFixed(2)+'<sup>'+(n-2)+'</sup> = '+v.toFixed(4)+'.']}},
+statPC(){const a=ri(4,8),b=ri(3,6),n=a+b;if(Math.random()<.5){const v=nCr(a,3)/nCr(n,3);return{q:'Three people are chosen at random from '+a+' boys and '+b+' girls. Find the probability that all three are boys. Give 4 decimal places or a fraction.',ans:v,dp:4,steps:['Total selections: <sup>'+n+'</sup>C<sub>3</sub> = '+nCr(n,3)+'.','All boys: <sup>'+a+'</sup>C<sub>3</sub> = '+nCr(a,3)+'.','Probability = '+nCr(a,3)+'/'+nCr(n,3)+' = '+v.toFixed(4)+'.']}}
+ const v=nCr(b,2)*a/nCr(n,3);return{q:'Three people are chosen at random from '+a+' boys and '+b+' girls. Find the probability that exactly two are girls. Give 4 decimal places or a fraction.',ans:v,dp:4,steps:['Total selections: <sup>'+n+'</sup>C<sub>3</sub> = '+nCr(n,3)+'.','Two girls and one boy: <sup>'+b+'</sup>C<sub>2</sub> × '+a+' = '+nCr(b,2)*a+'.','Probability = '+v.toFixed(4)+'.']}},
+statNormalInv(){const mu=ri(20,80),s=pick([2,4,5,10]),Z=pick([[0.8413,1],[0.9332,1.5],[0.9772,2],[0.6915,0.5],[0.1587,-1],[0.0668,-1.5]]),[p,z]=Z,x=mu+z*s;
+ return{q:'X ~ N('+mu+', '+s*s+') and P(X &lt; k) = '+p+'. Use the table to find k.',ans:x,dp:2,steps:['From the table, Φ<sup>-1</sup>('+p+') = '+z+'.','σ = '+s+', so k = μ + zσ = '+mu+' + ('+z+') × '+s+'.','k = '+x+'.']}},
+statNormApprox(){const [n,p,mu,sg2]=pick(NA),k=Math.round(mu+pick([-1.5,-1,-0.5,0.5,1,1.5])*sg2),low=Math.random()<.5,z=(low?k+0.5-mu:k-0.5-mu)/sg2,v=low?Phi(z):1-Phi(z);
+ return{q:'X ~ B('+n+', '+p+'). Use a normal approximation to find P(X '+(low?'≤':'≥')+' '+k+'). Give 3 decimal places.',ans:v,dp:3,tol:0.004,steps:['np = '+mu+' and npq = '+(sg2*sg2)+', so use Y ~ N('+mu+', '+sg2*sg2+'), σ = '+sg2+'.','Continuity correction: P(X '+(low?'≤':'≥')+' '+k+') ≈ P(Y '+(low?'&lt;':'&gt;')+' '+(low?k+0.5:k-0.5)+').','z = '+z.toFixed(3)+'. Probability = '+v.toFixed(3)+'.']}},
+statApproxMixed(){const [n,p,mu,sg2]=pick(NA),a=Math.round(mu-pick([1.5,1,0.5])*sg2),b=Math.round(mu+pick([0.5,1,1.5])*sg2),za=(a-0.5-mu)/sg2,zb=(b+0.5-mu)/sg2,v=Phi(zb)-Phi(za);
+ return{q:'X ~ B('+n+', '+p+'). Use a normal approximation to find P('+a+' ≤ X ≤ '+b+'). Give 3 decimal places.',ans:v,dp:3,tol:0.004,steps:['Y ~ N('+mu+', '+sg2*sg2+') with σ = '+sg2+'.','Continuity correction: P('+(a-0.5)+' &lt; Y &lt; '+(b+0.5)+').','z from '+za.toFixed(3)+' to '+zb.toFixed(3)+': Φ('+zb.toFixed(3)+') − Φ('+za.toFixed(3)+') = '+v.toFixed(3)+'.']}}
+});
+
+/* ---------- app ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let prog={};
+try{prog=JSON.parse(localStorage.getItem('rd9709')||'{}')}catch(e){prog={}}
+const save=()=>{try{localStorage.setItem('rd9709',JSON.stringify(prog))}catch(e){}};
+const P=k=>prog[k]||(prog[k]={ok:0,tried:0,done:false});
+const S={course:'p1',ti:0,tab:'learn',cur:null,drill:null};
+const chat={};
+let busy=false;
+if(prog._last&&TOPICS[prog._last.course]){S.course=prog._last.course;S.ti=Math.min(prog._last.ti||0,TOPICS[S.course].length-1)}
+const topic=()=>TOPICS[S.course][S.ti];
+const key=(c,t)=>(c||S.course)+':'+(t||topic().id);
+const cobj=()=>COURSES.find(c=>c.id===S.course);
+const courseName=()=>cobj().name;
+const mm=s=>s.replace(/(^|[\s(=,×>])-(?=\d)/g,'$1−');
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtAns=(a,dp)=>a.toFixed(dp).replace('-','−');
+function parseNum(s){s=s.trim().replace(/−/g,'-').replace(/,/g,'').replace(/\s+/g,'');const m=s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function mark(k,ok){const p=P(k);p.tried++;if(ok)p.ok++;if(p.ok>=3)p.done=true;save();renderTopics()}
+
+function renderCourses(){
+  const nav=$('#courses');nav.innerHTML='';
+  COURSES.forEach(c=>{const b=document.createElement('button');b.className='course';b.dataset.c=c.id;b.type='button';
+    b.setAttribute('aria-pressed',String(c.id===S.course));b.innerHTML='<b></b><span></span>';
+    b.firstChild.textContent=c.name;b.lastChild.textContent=c.sub+' · '+TOPICS[c.id].length+' topics';
+    b.onclick=()=>{resetScroll=true;S.course=c.id;S.ti=0;S.tab='learn';S.cur=null;S.drill=null;renderAll()};nav.appendChild(b)});
+}
+let resetScroll=false;
+function renderTopics(){
+  const box=$('#topics');const prev=resetScroll?0:box.scrollTop;resetScroll=false;box.innerHTML='<h2>Topics</h2>';
+  TOPICS[S.course].forEach((t,i)=>{const p=P(key(S.course,t.id));const b=document.createElement('button');b.type='button';
+    b.className='topic'+(p.done?' done':'');if(i===S.ti&&!S.drill)b.setAttribute('aria-current','true');
+    b.innerHTML='<span class="dot" aria-hidden="true">'+(p.done?'✓':'')+'</span><span></span>';
+    b.lastChild.textContent=t.t;b.setAttribute('aria-label',t.t+(p.done?' (revised)':''));
+    b.onclick=()=>{S.ti=i;S.tab='learn';S.cur=null;S.drill=null;prog._last={course:S.course,ti:i};save();renderAll()};box.appendChild(b)});
+  const d=document.createElement('button');d.type='button';d.className='drillbtn';d.textContent='Mixed drill: 5 questions';
+  d.onclick=startDrill;box.appendChild(d);
+  box.scrollTop=prev;
+  const cur=box.querySelector('[aria-current]');
+  if(cur&&(cur.offsetTop<box.scrollTop||cur.offsetTop+cur.offsetHeight>box.scrollTop+box.clientHeight))box.scrollTop=Math.max(0,cur.offsetTop-60);
+}
+function renderAll(){app.dataset.course=S.course;renderCourses();renderTopics();renderPanel()}
+function renderPanel(){S.drill?drillView():topicView()}
+
+function topicView(){
+  const t=topic(),panel=$('#panel');
+  panel.innerHTML='<h2></h2><p class="lead"></p><div class="tabs" role="tablist"></div><div id="tabbody"></div>';
+  panel.querySelector('h2').textContent=t.t;panel.querySelector('.lead').textContent=courseName()+' · 9709';
+  const tabs=panel.querySelector('.tabs');
+  [['learn','Learn'],['practice','Practise'],['ask','Ask Claude']].forEach(([id,label])=>{
+    const b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(S.tab===id));b.textContent=label;
+    b.onclick=()=>{S.tab=id;topicView()};tabs.appendChild(b)});
+  S.tab==='learn'?learnView(t):S.tab==='practice'?practiceView(t):askView(t);
+}
+function learnView(t){
+  const body=$('#tabbody'),p=P(key());
+  body.innerHTML='<div class="block"><h3>What you need to know</h3>'+t.sum+'</div>'+
+   '<div class="block"><h3>Key formulae</h3><div class="formulas">'+t.f.map(f=>'<div class="formula">'+f[0]+(f[1]?'<small>'+f[1]+'</small>':'')+'</div>').join('')+'</div></div>'+
+   '<div class="block"><h3>Marks are lost here</h3><ul class="warn">'+t.bad.map(b=>'<li>'+b+'</li>').join('')+'</ul></div>'+
+   '<div class="block"><h3>Worked example</h3><div class="ex"><p><b>'+t.ex.q+'</b></p><ol>'+t.ex.s.map(s=>'<li>'+s+'</li>').join('')+'</ol></div></div>'+
+   '<div class="actions"><button class="btn" id="goP" type="button">Practise this topic</button><button class="btn alt" id="goA" type="button">Explain it another way</button><button class="btn alt" id="tick" type="button"></button></div>'+
+   '<p class="note ext">Real exam questions for '+courseName()+': <a href="'+cobj().url+'" target="_blank" rel="noopener">Questions by Topic on Past Paper Penguin</a>'+(cobj().pp?' · <a href="'+cobj().pp+'" target="_blank" rel="noopener">Past Papers</a>':'')+'</p>';
+  const tick=$('#tick');tick.textContent=p.done?'Revised ✓ (undo)':'Mark as revised';
+  tick.onclick=()=>{p.done=!p.done;save();renderTopics();learnView(t)};
+  $('#goP').onclick=()=>{S.tab='practice';topicView()};
+  $('#goA').onclick=()=>{S.tab='ask';topicView();send('Explain "'+t.t+'" from scratch in a different way to the textbook. Use a simple analogy or picture in words, then one short example.')};
+}
+
+/* question card, shared by practice and drill */
+function qCard(box,item,o){
+  const q=item.q;
+  box.innerHTML='<div class="qcard"><p class="qtext"></p><form class="qrow" autocomplete="off"><input id="ans" type="text" inputmode="text" aria-label="Your answer" placeholder="Your answer"><span class="note">'+(q.unit||'')+'</span><button class="btn" type="submit">Check</button><button class="btn alt" type="button" id="show">Show solution</button></form><div id="fb"></div><div class="actions" id="acts"></div></div>';
+  box.querySelector('.qtext').innerHTML=mm(q.q);
+  const fb=box.querySelector('#fb'),inp=box.querySelector('#ans'),acts=box.querySelector('#acts');
+  const steps=()=>'<ol class="steps">'+q.steps.map(s=>'<li>'+mm(s)+'</li>').join('')+'</ol>';
+  const finish=(ok)=>{if(!item.checked){item.checked=true;o.onChecked(ok)}
+    acts.innerHTML='';const n=document.createElement('button');n.className='btn';n.type='button';n.textContent=o.nextLabel;n.onclick=o.onNext;acts.appendChild(n);
+    if(o.onAsk&&!ok){const a=document.createElement('button');a.className='btn alt';a.type='button';a.textContent='Ask Claude to explain';a.onclick=()=>o.onAsk(inp.value);acts.appendChild(a)}};
+  box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=parseNum(inp.value);
+    if(isNaN(v)){fb.innerHTML='<div class="fb no"><b>Enter a number</b>Use digits or a fraction like 3/4.</div>';return}
+    const tol=q.tol||(q.dp?0.6*Math.pow(10,-q.dp):1e-6),ok=Math.abs(v-q.ans)<=tol;
+    fb.innerHTML='';const d=document.createElement('div');d.className='fb '+(ok?'ok':'no');
+    d.innerHTML=ok?'<b>Correct</b>Answer: '+fmtAns(q.ans,q.dp)+(q.unit||'')+steps():'<b>Not quite</b>Check your working, or show the solution. Rounded answers should match the decimal places asked for.';
+    fb.appendChild(d);if(ok)inp.disabled=true;finish(ok)};
+  box.querySelector('#show').onclick=()=>{fb.innerHTML='<div class="fb no"><b>Solution</b>Answer: '+fmtAns(q.ans,q.dp)+(q.unit||'')+steps()+'</div>';finish(false)};
+  inp.focus({preventScroll:true});
+}
+
+function practiceView(t){
+  const body=$('#tabbody'),p=P(key());
+  if(!t.gen.length){body.innerHTML='<p>This topic does not have generated questions yet, but Claude can set you exam-style ones and mark your working.</p><div class="actions"><button class="btn" id="gq" type="button">Give me 3 exam-style questions</button></div>';
+    $('#gq').onclick=()=>{S.tab='ask';topicView();send('Set me 3 exam-style questions on "'+t.t+'", easiest first. Do not give the answers until I reply with my attempts.')};return}
+  body.innerHTML='<div class="score"></div><div class="bar"><i></i></div><div id="qbox"></div>';
+  const upd=()=>{body.querySelector('.score').textContent='Correct so far on this topic: '+p.ok+' of '+p.tried+' attempted. Get 3 right to tick it off.';
+    body.querySelector('.bar i').style.width=Math.min(100,p.ok/3*100)+'%'};
+  const next=()=>{S.cur={q:GEN[pick(t.gen)](),checked:false};show()};
+  const show=()=>{if(!S.cur)S.cur={q:GEN[pick(t.gen)](),checked:false};
+    qCard($('#qbox'),S.cur,{nextLabel:'Next question',onNext:next,onChecked:ok=>{mark(key(),ok);upd()},
+      onAsk:v=>{S.tab='ask';topicView();send('Explain step by step how to solve this question: '+strip(S.cur.q.q)+' My answer was "'+v+'" and the correct answer is '+fmtAns(S.cur.q.ans,S.cur.q.dp)+'. Point out what I may have done wrong.')}})};
+  upd();show();
+}
+
+/* mixed drill */
+function startDrill(){
+  const pool=[];TOPICS[S.course].forEach(t=>t.gen.forEach(g=>pool.push({t,g})));
+  const items=shuffle(pool).slice(0,5).map(x=>({t:x.t,q:GEN[x.g](),checked:false}));
+  S.drill={items,i:0,score:0,miss:[]};renderTopics();drillView();
+}
+function drillView(){
+  const d=S.drill,panel=$('#panel');
+  if(d.i>=d.items.length){
+    panel.innerHTML='<h2>Drill finished</h2><p class="lead"></p><div id="rev"></div><div class="actions"><button class="btn" id="again" type="button">Another drill</button><button class="btn alt" id="exit" type="button">Back to topics</button></div>';
+    panel.querySelector('.lead').textContent='You scored '+d.score+' out of '+d.items.length+' in '+courseName()+'.';
+    const rev=$('#rev');
+    if(d.miss.length){rev.innerHTML='<div class="block"><h3>Revisit these</h3><div class="chips"></div></div>';
+      [...new Set(d.miss)].forEach(id=>{const i=TOPICS[S.course].findIndex(t=>t.id===id);const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=TOPICS[S.course][i].t;
+        b.onclick=()=>{S.drill=null;S.ti=i;S.tab='learn';renderAll()};rev.querySelector('.chips').appendChild(b)})}
+    else rev.innerHTML='<p>Full marks. Try another drill, or move to a harder topic.</p>';
+    $('#again').onclick=startDrill;$('#exit').onclick=()=>{S.drill=null;renderAll()};return}
+  const it=d.items[d.i];
+  panel.innerHTML='<h2>Mixed drill</h2><p class="lead"></p><div class="bar"><i></i></div><div id="qbox"></div>';
+  panel.querySelector('.lead').textContent='Question '+(d.i+1)+' of '+d.items.length+' · '+courseName();
+  panel.querySelector('.bar i').style.width=(d.i/d.items.length*100)+'%';
+  qCard($('#qbox'),it,{nextLabel:d.i===d.items.length-1?'See result':'Next question',
+    onChecked:ok=>{if(ok)d.score++;else d.miss.push(it.t.id);mark(key(S.course,it.t.id),ok)},onNext:()=>{d.i++;drillView()}});
+}
+
+/* ask Claude */
+let sampleP=null;
+function getSample(){if(!sampleP)sampleP=(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null);return sampleP}
+function askView(t){
+  const body=$('#tabbody');
+  body.innerHTML='<div class="ask"><p class="note">Claude acts as a tutor for 9709. Ask for an explanation, a worked solution, or paste a question you are stuck on. Check anything important against your mark scheme.</p><div class="chips" id="chips"></div><div class="thread" id="thread" aria-live="polite"></div><label class="note" for="tx">Your question</label><textarea id="tx" placeholder="For example: I do not understand why the discriminant has to be less than zero here."></textarea><div class="actions"><button class="btn" id="send" type="button">Send</button></div></div>';
+  [['Explain simply','Explain "'+t.t+'" simply, as if I have never seen it. Then give one short example.'],['Likely exam questions','What kinds of questions on "'+t.t+'" come up in the 9709 exam, and how are the marks usually awarded?'],['Test me','Ask me one exam-style question on "'+t.t+'". Wait for my answer before showing the solution.'],['Common mistakes','What are the most common mistakes students make on "'+t.t+'", and how do I avoid each one?']].forEach(([l,m])=>{
+    const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=l;b.onclick=()=>send(m);$('#chips').appendChild(b)});
+  $('#send').onclick=()=>{const v=$('#tx').value.trim();if(v){$('#tx').value='';send(v)}};
+  renderThread();
+}
+function renderThread(){
+  const th=$('#thread');if(!th)return;const arr=chat[key()]||[];th.innerHTML='';
+  arr.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'a');d.textContent=m.content||'Thinking…';th.appendChild(d)});
+  const s=$('#send');if(s)s.disabled=busy;
+}
+async function send(text){
+  if(busy)return;const t=topic(),k=key(),th=chat[k]||(chat[k]=[]);
+  th.push({role:'user',content:text},{role:'assistant',content:''});renderThread();
+  const last=th[th.length-1];
+  const sample=await getSample();
+  if(!sample){last.content='Ask Claude is not available in this view. Open this page inside Claude to use it, or revise from the Learn and Practise tabs.';renderThread();return}
+  const pre='You are a patient tutor for Cambridge 9709 AS & A Level Mathematics. The student is revising "'+t.t+'" in '+courseName()+' and is close to their exam. Write plain text only: no markdown tables, no LaTeX, use symbols such as x², √, π, ≤. Keep answers short, in numbered steps where it helps, use g = 10 for Mechanics, and finish with one quick check question when explaining.';
+  const msgs=th.slice(0,-1).map((m,i)=>({role:m.role,content:i===0?pre+'\n\nStudent: '+m.content:m.content}));
+  busy=true;renderThread();
+  try{const r=await sample(msgs,{cache:false,onText:({text})=>{last.content=text;renderThread()}});last.content=r.text}
+  catch(e){last.content=e&&e.code==='not_granted'?'Permission to ask Claude was declined, so no answer can be shown. You can still use the Learn and Practise tabs.':e&&e.code==='rate_limited'?'Too many questions in a short time. Wait a minute and try again.':'Something went wrong getting an answer. Try sending it again.'}
+  busy=false;renderThread();
+}
+renderAll();
+</script>
+
+</body>
+</html>
