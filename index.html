@@ -135,6 +135,11 @@ footer{margin-top:26px;font-size:.82rem;color:var(--muted)}
 .hq{font-size:.85rem;color:var(--muted);margin:0 0 6px;overflow-wrap:anywhere}
 .hans{background:var(--ac-soft);border-radius:8px;padding:10px 14px;font-family:var(--f-math);font-size:1.2rem;margin:6px 0 10px;overflow-x:auto;overflow-wrap:anywhere}
 .hsteps{margin:8px 0 0;padding-left:22px}.hsteps li{margin:6px 0;overflow-wrap:anywhere}
+.aians{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:6px 0}
+.aians.wait{color:var(--muted)}.aians.err{color:var(--bad);background:var(--bad-soft)}
+.photorow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.thumb{height:56px;border-radius:6px;border:1px solid var(--line);vertical-align:middle;margin-right:8px}
+.aiimg{display:block;max-width:min(100%,360px);border-radius:8px;border:1px solid var(--line);margin:6px 0}
 .hcard .actions{margin-top:12px}
 .ask .thread{gap:14px}
 </style>
@@ -2324,6 +2329,39 @@ return{init:d=>{DATA=d;INDEX=null},answer,searchTopics,findTopic,
 
 /* ---------- Get help: answers are worked out on this page, nothing is sent anywhere ---------- */
 Eng.init({TOPICS,COURSES});
+/* ---------- Optional AI tutor ----------
+Set AI_ENDPOINT to the URL of your own server function (see ai-proxy-worker.js). Leave it empty to use only the built-in engine.
+The API key lives on your server, never in this page. */
+const AI_ENDPOINT='https://9709-tutor.ilychvladimir948.workers.dev';
+const AI_ON=()=>/^https?:\/\//.test(AI_ENDPOINT);
+async function askAI(question,img){
+  const t=TOPICS[S.course][S.ti];
+  const ctrl=new AbortController(),to=setTimeout(()=>ctrl.abort(),45000);
+  try{
+    const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({question:question.slice(0,1500),image:img?{media_type:img.type,data:img.data}:undefined,course:COURSES.find(c=>c.id===S.course).name,topic:t.t})});
+    if(r.status===429)throw new Error('Too many questions in a short time. Wait a minute and try again.');
+    if(r.status===413)throw new Error('That photo is too large. Try a closer, smaller photo.');
+    if(!r.ok)throw new Error('The AI tutor is not available right now.');
+    const j=await r.json();
+    if(!j||typeof j.answer!=='string'||!j.answer.trim())throw new Error('The AI tutor sent an empty answer.');
+    return j.answer;
+  }catch(e){throw e.name==='AbortError'?new Error('The AI tutor took too long. Try again.'):e}
+  finally{clearTimeout(to)}
+}
+function aiCard(card,e){
+  if(e.img){const im=document.createElement('img');im.className='aiimg';im.alt='Your photo';im.src=e.img.url;card.appendChild(im)}
+  const box=document.createElement('div');box.className='aians';card.appendChild(box);
+  const go=async()=>{
+    box.textContent='Thinking…';box.className='aians wait';
+    try{e.answer=await askAI(e.q,e.img);box.className='aians';box.textContent=e.answer;
+      const n=document.createElement('p');n.className='note';n.textContent='AI answers can contain mistakes. Check important working against your mark scheme.';card.appendChild(n)}
+    catch(err){box.className='aians err';box.textContent=err.message;
+      if(e.res&&e.res.kind!=='none'&&!e.fb){e.fb=true;const w=document.createElement('p');w.className='note';w.textContent='The built-in answer is shown instead:';card.appendChild(w);card.appendChild(renderEntry({type:'q',q:e.q,res:e.res}))}
+      const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='Try again';b.onclick=()=>{b.remove();go()};card.appendChild(b)}
+  };
+  if(e.answer){box.textContent=e.answer}else go();
+}
 const helpLog=[];
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const HELP_EX={
@@ -2370,6 +2408,8 @@ function renderEntry(e){
   }
   const r=e.res;
   card.innerHTML='<p class="hq"></p>';card.firstChild.textContent='You asked: '+e.q;
+  if(e.noai){card.insertAdjacentHTML('beforeend','<h4>Photo solving is not switched on</h4><p>Reading photos needs the AI tutor. The site owner can switch it on by setting AI_ENDPOINT in the page. You can still type the question.</p>');return card}
+  if(e.type==='ai'){card.insertAdjacentHTML('beforeend','<h4>AI tutor</h4>');aiCard(card,e);return card}
   if(!r||r.kind==='none'){
     card.insertAdjacentHTML('beforeend','<h4>I could not match that</h4><p>Try putting in the numbers or the topic name. Here is what I can answer on this page:</p><ul class="warn" style="background:var(--ac-soft)"><li>Equations and inequalities: <i>Solve x^2 - 5x + 6 = 0</i>, <i>Solve 2sin x = 1</i>, <i>Solve 3^x = 50</i>, <i>Solve |2x - 1| = 7</i></li><li>Calculus: <i>Differentiate x e^(2x)</i>, <i>Integrate x e^x from 0 to 1</i>, <i>Stationary points of y = x^3 - 3x</i></li><li>Series, counting and vectors: <i>AP a=3 d=4 n=10</i>, <i>10C3</i>, <i>Angle between (1,2,2) and (2,0,1)</i></li><li>Mechanics: <i>u=5 a=2 t=6</i></li><li>Statistics: <i>B(10, 0.3) P(X = 4)</i>, <i>N(50, 16) P(X &lt; 54)</i>, <i>Mean of 4, 7, 9, 12, 15</i></li><li>Or ask about a topic, such as <i>discriminant</i>, <i>pulleys</i> or <i>integration by parts</i></li></ul>');
     return card;
@@ -2389,6 +2429,7 @@ function renderEntry(e){
   }
   card.insertAdjacentHTML('beforeend','<h4>'+escH(r.title)+'</h4><div class="hans">'+r.answer+'</div>'+stepsHTML(r.steps));
   if(r.topic){const f=Eng.findTopic(r.topic[0],r.topic[1]);if(f){const tt=TOPICS[f.course][f.i];addBtns(card,[['Revise: '+tt.t,()=>openTopic(f.course,f.i,'learn'),true],['Practise this',()=>openTopic(f.course,f.i,'practice'),true]])}}
+  if(AI_ON()&&e.type==='q'){const row=document.createElement('div');row.className='actions';const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='Explain with AI tutor';b.onclick=()=>addEntry({type:'ai',q:e.q});row.appendChild(b);card.appendChild(row)}
   return card;
 }
 function addEntry(e){
@@ -2397,17 +2438,32 @@ function addEntry(e){
   if(th){th.insertBefore(renderEntry(e),th.firstChild);th.firstChild.scrollIntoView({block:'nearest'})}
 }
 function addTopicEntry(kind,t){const course=S.course,i=TOPICS[course].indexOf(t);addEntry({type:kind==='test'?'test':'topic',kind,course,i,item:null})}
-function runQuery(v){v=v.trim();if(!v)return;addEntry({type:'q',q:v,res:Eng.answer(v)})}
+let pendingImg=null;
+function fileToJpeg(file){return new Promise((ok,no)=>{
+  if(!/^image\//.test(file.type)){no(new Error('Please choose an image file.'));return}
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);const url=c.toDataURL('image/jpeg',0.85);ok({type:'image/jpeg',data:url.split(',')[1],url})};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('That image could not be read. Try a JPG or PNG.'))};im.src=u})}
+function runQuery(v,img,builtin){v=(v||'').trim();if(!v&&!img)return;
+  if(builtin||!AI_ON()){if(img){addEntry({type:'q',q:'Photo',res:null,noai:true});return}addEntry({type:'q',q:v,res:Eng.answer(v)});return}
+  const q=v||'Solve the question in this photo, showing every step.';
+  addEntry({type:'ai',q,img,res:img?null:Eng.answer(q)})}
 function askView(t){
   const body=$('#tabbody');
-  body.innerHTML='<div class="ask"><p class="note">Type a question or a maths problem and the answer is worked out right here, with steps. Nothing is sent anywhere, and you do not need an account or an internet connection.</p>'+
+  body.innerHTML='<div class="ask"><p class="note">'+(AI_ON()?'Ask anything about 9709 maths, or add a photo of a question. An AI tutor works it out step by step. Your question and photo are sent to the AI service to get the answer, so do not include names or personal details.':'Type a question or a maths problem and the answer is worked out right here, with steps. Nothing is sent anywhere, and you do not need an account or an internet connection.')+'</p>'+
    '<div class="chips" id="topicChips" role="group" aria-label="Help with this topic"></div>'+
-   '<form id="hform" class="hform"><label class="note" for="tx">Your question or problem</label><textarea id="tx" rows="2" placeholder="For example: Solve x^2 - 5x + 6 = 0   ·   Differentiate x e^(2x)   ·   What is the discriminant?"></textarea><div class="actions"><button class="btn" id="send" type="submit">Get answer</button><button class="btn alt" id="hclear" type="button">Clear answers</button></div></form>'+
+   '<form id="hform" class="hform"><label class="note" for="tx">Your question or problem</label><textarea id="tx" rows="2" placeholder="For example: Solve x^2 - 5x + 6 = 0   ·   Differentiate x e^(2x)   ·   What is the discriminant?"></textarea><div id="photoRow" class="photorow"><input id="photo" type="file" accept="image/*" hidden><button class="btn alt" id="addPhoto" type="button">Add a photo of a question</button><span id="photoPrev"></span></div><div class="actions"><button class="btn" id="send" type="submit">Get answer</button><button class="btn alt" id="hclear" type="button">Clear answers</button></div></form>'+
    '<p class="note">Try an example:</p><div class="chips" id="exChips"></div><div class="thread" id="thread" aria-live="polite"></div></div>';
   [['Explain this topic','explain'],['Formulae','formulae'],['Common mistakes','mistakes'],['Worked example','example'],['Exam focus','exam'],['Test me','test']].forEach(([l,k])=>{
     const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=l;b.onclick=()=>addTopicEntry(k,t);$('#topicChips').appendChild(b)});
-  (HELP_EX[S.course]||[]).forEach(x=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=x;b.onclick=()=>{$('#tx').value='';runQuery(x)};$('#exChips').appendChild(b)});
-  $('#hform').onsubmit=e=>{e.preventDefault();const v=$('#tx').value;if(v.trim()){$('#tx').value='';runQuery(v)}};
+  (HELP_EX[S.course]||[]).forEach(x=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=x;b.onclick=()=>{$('#tx').value='';runQuery(x,null,true)};$('#exChips').appendChild(b)});
+  pendingImg=null;
+  const showPrev=()=>{const h=$('#photoPrev');h.innerHTML='';if(!pendingImg)return;const im=document.createElement('img');im.className='thumb';im.alt='Selected photo';im.src=pendingImg.url;const x=document.createElement('button');x.type='button';x.className='chip';x.textContent='Remove photo';x.onclick=()=>{pendingImg=null;showPrev()};h.appendChild(im);h.appendChild(x)};
+  $('#addPhoto').onclick=()=>{if(!AI_ON()){addEntry({type:'q',q:'Photo',res:null,noai:true});return}$('#photo').click()};
+  $('#photo').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{pendingImg=await fileToJpeg(f);showPrev()}catch(err){const h=$('#photoPrev');h.textContent=err.message}};
+  $('#hform').onsubmit=e=>{e.preventDefault();const v=$('#tx').value;if(v.trim()||pendingImg){const im=pendingImg;$('#tx').value='';pendingImg=null;showPrev();runQuery(v,im)}};
   $('#tx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#hform').requestSubmit()}};
   $('#hclear').onclick=()=>{helpLog.length=0;$('#thread').innerHTML=''};
   const th=$('#thread');helpLog.forEach(e=>th.appendChild(renderEntry(e)));
